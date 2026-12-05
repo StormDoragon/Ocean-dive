@@ -62,11 +62,11 @@ assert.equal(legacy.status, 307);
 assert.equal(legacy.headers.get("location"), new URL(original, origin).href);
 await legacy.body?.cancel();
 
-const remote = "https://upload.wikimedia.org/wikipedia/commons/a/ae/Artist%27s_impression_of_the_planet_orbiting_Proxima_Centauri.jpg";
+const remote = "https://home.cern/wp-content/uploads/2026/04/Xicc-v01-00002-labels.png.webp";
 const remoteLegacy = await request(`/_next/image?url=${encodeURIComponent(remote)}&w=480&q=75`);
-assert.equal(remoteLegacy.status, 307);
-assert.equal(remoteLegacy.headers.get("location"), remote);
-await remoteLegacy.body?.cancel();
+checkResponse(remoteLegacy, "Remote legacy image");
+assert.equal(remoteLegacy.headers.get("content-type"), "image/webp");
+assert.equal(Buffer.from(await remoteLegacy.arrayBuffer()).toString("ascii", 8, 12), "WEBP");
 
 const ask = await request("/api/ask");
 checkResponse(ask, "/api/ask");
@@ -93,4 +93,4 @@ for (const file of files) {
 }
 assert.ok(files.length <= 20_000, "Asset count exceeds the Workers Free limit");
 assert.ok(largest <= 25 * 1024 * 1024, "An asset exceeds the 25 MiB limit");
-console.log(`Verified responsive images, legacy image redirects, and Ask. Package contains ${files.length} assets. Largest asset is ${(largest / 1024 ** 2).toFixed(2)} MiB.`);
+console.log(`Verified responsive images, legacy image links, and Ask. Package contains ${files.length} assets. Largest asset is ${(largest / 1024 ** 2).toFixed(2)} MiB.`);

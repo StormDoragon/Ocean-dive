@@ -1,5 +1,6 @@
 import openNext from "../.open-next/worker.js";
 import nextConfig from "../next.config.mjs";
+import { serveRemoteImage } from "./remote-image.mjs";
 
 const remoteImageHosts = new Set(nextConfig.images.remotePatterns.map(({ hostname }) => hostname));
 
@@ -27,6 +28,7 @@ function legacyImageResponse(request, url) {
   if (!local && !remote) {
     return new Response("Invalid image source", { status: 400 });
   }
+  if (remote) return serveRemoteImage(image, request.method);
 
   return new Response(null, {
     status: 307,
@@ -38,7 +40,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const upstream = url.pathname === "/_next/image"
-      ? legacyImageResponse(request, url)
+      ? await legacyImageResponse(request, url)
       : await openNext.fetch(request, env, ctx);
     if (env.NUCLEON_DEPLOYMENT === "production") return upstream;
 
