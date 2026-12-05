@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { readdir, readFile, stat } from "node:fs/promises";
+import { join } from "node:path";
+
+const origin = new URL(process.argv[2] ?? "http://127.0.0.1:8787").origin;
+const production = "https://thenucleon.com";
+
+function request(path, options = {}) {
+  return fetch(origin + path, {
+    ...options,
+    redirect: "manual",
+    signal: AbortSignal.timeout(30_000),
+  });
+}
+
+function checkResponse(response, path) {
+  assert.equal(response.status, 200, path);
+  assert.match(response.headers.get("x-robots-tag") ?? "", /\bnoindex\b/i, path);
+}
+
+const sitemap = await request("/sitemap.xml");
+checkResponse(sitemap, "/sitemap.xml");
+const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
+assert.ok(urls.length > 0, "The sitemap must contain page URLs");
+assert.equal(new Set(urls.map(({ href }) => href)).size, urls.length, "Sitemap URLs must be unique");
+
+const robots = await request("/robots.txt");
+checkResponse(robots, "/robots.txt");
+assert.ok((await robots.text()).includes(`Sitemap: ${production}/sitemap.xml`));
+
+const batchSize = 12;
+for (let offset = 0; offset < urls.length; offset += batchSize) {
+  await Promise.all(urls.slice(offset, offset + batchSize).map(async (url) => {
+    assert.equal(url.origin, production, url.href);
+    const response = await request(url.pathname);
+    checkResponse(response, url.pathname);
+    const html = await response.text();
+    const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
+    assert.ok(canonical, `Missing canonical URL on ${url.pathname}`);
+    assert.equal(new URL(canonical).href, url.href, url.pathname);
+    assert.ok(/<title>[^<]+<\/title>/.test(html), `Missing title on ${url.pathname}`);
+    assert.ok(/type="application\/ld\+json"/.test(html), `Missing JSON-LD on ${url.pathname}`);
+  }));
+}
+console.log(`Verified HTTP status, canonical URLs, titles, JSON-LD, and staging noindex on ${urls.length} pages.`);
+
+const manifest = JSON.parse(await readFile("src/generated/image-manifest.json", "utf8"));
+const variant = Object.values(manifest).flat().find(({ src }) => src.startsWith("/images/resized/"));
+assert.ok(variant, "Responsive image files must be generated");
+const image = await request(variant.src);
+checkResponse(image, variant.src);
+assert.match(image.headers.get("content-type") ?? "", /^image\/webp/);
+assert.match(image.headers.get("cache-control") ?? "", /\bimmutable\b/);
+await image.body.cancel();
+
+const original = Object.keys(manifest)[0];
+const legacy = await request(`/_next/image?url=${encodeURIComponent(original)}&w=480&q=75`);
+assert.equal(legacy.status, 307);
+assert.equal(legacy.headers.get("location"), new URL(original, origin).href);
+await legacy.body?.cancel();
+
+const ask = await request("/api/ask");
+checkResponse(ask, "/api/ask");
+assert.equal((await ask.json()).mode, "local");
+const answer = await request("/api/ask", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ query: "What is the deepest ocean discovery?" }),
+});
+checkResponse(answer, "POST /api/ask");
+assert.ok(Object.keys(await answer.json()).length > 0);
+
+const assetDir = ".open-next/assets";
+const files = (await readdir(assetDir, { recursive: true, withFileTypes: true }))
+  .filter((entry) => entry.isFile() && !["_headers", "_redirects", ".assetsignore"].includes(entry.name));
+const cacheDir = join(assetDir, "cdn-cgi", "_next_cache");
+assert.ok(files.some(({ parentPath }) => parentPath.startsWith(cacheDir)), "Expected the prerender cache in the deployed assets");
+let largest = 0;
+for (const file of files) {
+  largest = Math.max(largest, (await stat(join(file.parentPath, file.name))).size);
+}
+assert.ok(files.length <= 20_000, "Asset count exceeds the Workers Free limit");
+assert.ok(largest <= 25 * 1024 * 1024, "An asset exceeds the 25 MiB limit");
+console.log(`Verified responsive images, legacy image redirects, and Ask. Package contains ${files.length} assets. Largest asset is ${(largest / 1024 ** 2).toFixed(2)} MiB.`);
