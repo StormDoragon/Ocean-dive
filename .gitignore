@@ -37,3 +37,8 @@ next-env.d.ts
 
 # Responsive image files are regenerated before dev/build.
 /public/images/resized/
+
+# Cloudflare build and local runtime artifacts
+/.open-next/
+/.wrangler/
+/.dev.vars*

@@ -103,7 +103,7 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <SiteFooter />
         </Providers>
-        <Analytics />
+        {process.env.NEXT_PUBLIC_NUCLEON_CLOUDFLARE !== "1" && <Analytics />}
       </body>
     </html>
   );

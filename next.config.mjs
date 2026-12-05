@@ -29,6 +29,9 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  ...(process.env.NEXT_PUBLIC_NUCLEON_CLOUDFLARE === "1" && {
+    outputFileTracingRoot: process.cwd(),
+  }),
   images: {
     // Keep existing remote variants and allow compact screens to choose 480px.
     deviceSizes: [480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840],
