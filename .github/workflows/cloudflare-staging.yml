@@ -1,0 +1,47 @@
+name: Cloudflare staging check
+
+on:
+  push:
+    branches: [cloudflare/nucleon-staging]
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run build:cloudflare
+      - run: npm run test:images
+      - name: Check Worker package
+        run: npm run deploy:cloudflare -- --dry-run
+      - name: Smoke test the local Worker
+        run: |
+          base=http://127.0.0.1:8787
+          ./node_modules/.bin/wrangler dev --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/wrangler.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          if ! curl -fsS --retry 30 --retry-connrefused --retry-delay 1 \
+            -D "$RUNNER_TEMP/home-headers" -o "$RUNNER_TEMP/home.html" "$base/"; then
+            cat "$RUNNER_TEMP/wrangler.log"
+            exit 1
+          fi
+          grep -iq '^x-robots-tag:.*noindex' "$RUNNER_TEMP/home-headers"
+          grep -q 'https://thenucleon.com' "$RUNNER_TEMP/home.html"
+          curl -fsS "$base/sitemap.xml" -o "$RUNNER_TEMP/sitemap.xml"
+          grep -q '<loc>https://thenucleon.com/discoveries' "$RUNNER_TEMP/sitemap.xml"
+          curl -fsS "$base/robots.txt" -o "$RUNNER_TEMP/robots.txt"
+          grep -q 'Sitemap: https://thenucleon.com/sitemap.xml' "$RUNNER_TEMP/robots.txt"
+          curl -fsS "$base/api/ask" -o "$RUNNER_TEMP/ask.json"
+          grep -q '"mode":"local"' "$RUNNER_TEMP/ask.json"
