@@ -11,7 +11,7 @@
     "prebuild": "npm run validate && npm run prepare:images",
     "build": "next build",
     "build:cloudflare": "cross-env NEXT_PUBLIC_NUCLEON_CLOUDFLARE=1 opennextjs-cloudflare build",
-    "postbuild:cloudflare": "opennextjs-cloudflare populateCache local && node -e \"require('node:fs').copyFileSync('cloudflare/_headers', '.open-next/assets/_headers')\"",
+    "postbuild:cloudflare": "opennextjs-cloudflare populateCache local && node scripts/configure-cloudflare-assets.mjs",
     "preview:cloudflare": "wrangler dev",
     "deploy:cloudflare": "wrangler deploy",
     "start": "next start",

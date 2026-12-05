@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readdir, readFile, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:8787").origin;
 const production = "https://thenucleon.com";
@@ -71,10 +71,13 @@ checkResponse(answer, "POST /api/ask");
 assert.ok(Object.keys(await answer.json()).length > 0);
 
 const assetDir = ".open-next/assets";
-const files = (await readdir(assetDir, { recursive: true, withFileTypes: true }))
-  .filter((entry) => entry.isFile() && !["_headers", "_redirects", ".assetsignore"].includes(entry.name));
 const cacheDir = join(assetDir, "cdn-cgi", "_next_cache");
-assert.ok(files.some(({ parentPath }) => parentPath.startsWith(cacheDir)), "Expected the prerender cache in the deployed assets");
+const fetchDir = join(cacheDir, "__fetch");
+const files = (await readdir(assetDir, { recursive: true, withFileTypes: true }))
+  .filter((entry) => entry.isFile() &&
+    !["_headers", "_redirects", ".assetsignore"].includes(entry.name) &&
+    entry.parentPath !== fetchDir && !entry.parentPath.startsWith(fetchDir + sep));
+assert.ok(files.some(({ parentPath }) => parentPath.startsWith(cacheDir + sep)), "Expected the prerender cache in the deployed assets");
 let largest = 0;
 for (const file of files) {
   largest = Math.max(largest, (await stat(join(file.parentPath, file.name))).size);

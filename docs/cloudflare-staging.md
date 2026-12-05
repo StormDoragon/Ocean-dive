@@ -33,7 +33,7 @@ Select the migration branch in the Git setup before deploying. In the staging Wo
 
 ## Storage and image delivery
 
-Workers Static Assets holds the public files and the read-only OpenNext prerender cache. Local covers and their WebP variants are served as static assets. Remote images use their original URLs in the Cloudflare build, and legacy `/_next/image` links redirect to permitted originals. Vercel Analytics still runs on regular Next.js builds and is disabled in this build.
+Workers Static Assets holds the public files and the read-only OpenNext prerender cache. The asset ignore file excludes build-time fetch responses, which can exceed Workers' 25 MiB per-file limit. The rendered pages and social cards stay in the package. Local covers and their WebP variants are served as static assets. Remote images use their original URLs in the Cloudflare build, and legacy `/_next/image` links redirect to permitted originals. Vercel Analytics still runs on regular Next.js builds and is disabled in this build.
 
 Revisit R2 if static asset limits become a constraint, large media needs a separate publishing lifecycle, or the site adds runtime cache writes. Workers Paid, R2, and Cloudflare Images are separate billing decisions.
 

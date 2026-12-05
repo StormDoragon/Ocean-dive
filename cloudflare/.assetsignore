@@ -1,0 +1,3 @@
+# The prerender cache already contains the finished HTML and social cards.
+# The fetch cache contains build-time downloads, including oversized originals.
+/cdn-cgi/_next_cache/__fetch/
