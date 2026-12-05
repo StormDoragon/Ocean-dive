@@ -7,6 +7,7 @@ const R = 264;
 const C = 320;
 const DEG = Math.PI / 180;
 const INITIAL_LONGITUDE = -30;
+const DRAG_DEGREES_PER_WIDTH = 240;
 const MERIDIANS = Array.from({ length: 12 }, (_, i) => i * 30);
 
 function position(latitude: number, longitude: number, view: number) {
@@ -40,6 +41,7 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
     radius: R * Math.cos(p.lat * DEG),
     longitude: p.lng * DEG,
   })), [points]);
+  const colors = useMemo(() => [...new Set(points.map(p => p.color))], [points]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -48,12 +50,15 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
     const lines = Array.from(svg.querySelectorAll<SVGPathElement>("path[data-meridian]"));
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = true;
+    const shownPins = pins.map(pin => pin.style.display !== "none");
     let frame = 0;
+    let dragFrame = 0;
     let previous = 0;
     let pointer: number | null = null;
     let startX = 0;
     let startY = 0;
     let startView = 0;
+    let dragWidth = 1;
     let dragged = false;
     let focused = false;
 
@@ -62,7 +67,10 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
       locations.forEach(({ longitude, radius, initial }, i) => {
         const delta = longitude - angle;
         const shown = radius * Math.cos(delta) > R * 0.015;
-        pins[i].style.display = shown ? "" : "none";
+        if (shown !== shownPins[i]) {
+          pins[i].style.display = shown ? "" : "none";
+          shownPins[i] = shown;
+        }
         if (shown) pins[i].setAttribute("transform", `translate(${(C + radius * Math.sin(delta)).toFixed(2)} ${initial.y.toFixed(2)})`);
       });
       lines.forEach((line, i) => line.setAttribute("d", meridian(MERIDIANS[i], view.current)));
@@ -84,11 +92,13 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
       }
     }
     function down(e: PointerEvent) {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (!svg || !e.isPrimary || e.button !== 0) return;
       pointer = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
       startView = view.current;
+      const bounds = svg.getBoundingClientRect();
+      dragWidth = Math.max(1, Math.min(bounds.width, bounds.height));
       dragged = false;
       sync();
     }
@@ -100,8 +110,11 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
         dragged = true;
         svg.setPointerCapture(e.pointerId);
       }
-      view.current = startView - dx * 150 / Math.max(1, svg.getBoundingClientRect().width);
-      paint();
+      view.current = startView - dx * DRAG_DEGREES_PER_WIDTH / dragWidth;
+      if (!dragFrame) dragFrame = requestAnimationFrame(() => {
+        dragFrame = 0;
+        paint();
+      });
     }
     function end(e: PointerEvent) {
       if (e.pointerId !== pointer) return;
@@ -143,6 +156,7 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(dragFrame);
       svg.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", end);
@@ -170,9 +184,13 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
             <stop offset="84%" stopColor="#80dbef" stopOpacity=".26" />
             <stop offset="100%" stopColor="#80dbef" stopOpacity="0" />
           </radialGradient>
-          <filter id="pin-glow" x="-100%" y="-100%" width="300%" height="300%">
-            <feGaussianBlur stdDeviation="4" />
-          </filter>
+          {/* Gradients retain the halo without rerasterizing a blur for every moving pin. */}
+          {colors.map((color, i) => (
+            <radialGradient id={`pin-glow-${i}`} key={color}>
+              <stop offset="30%" stopColor={color} stopOpacity=".6" />
+              <stop offset="100%" stopColor={color} stopOpacity="0" />
+            </radialGradient>
+          ))}
         </defs>
         <circle cx={C} cy={C} r={R * 1.18} fill="url(#globe-halo)" />
         <circle cx={C} cy={C} r={R} fill="url(#globe-sphere)" stroke="#456579" />
@@ -192,7 +210,7 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
               <a href={`/discoveries/${p.slug}`} aria-label={`${p.title} (${p.year})`}>
                 <title>{p.title + " (" + p.year + ")"}</title>
                 <circle r="20" fill="transparent" />
-                <circle r="11" fill={p.color} opacity=".65" filter="url(#pin-glow)" />
+                <circle r="19" fill={`url(#pin-glow-${colors.indexOf(p.color)})`} />
                 <circle r="8" fill={p.color} stroke="#0a1123" strokeWidth="2.8" />
               </a>
             </g>
