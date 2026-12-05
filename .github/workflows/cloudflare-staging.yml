@@ -25,7 +25,9 @@ jobs:
       - run: npm run build:cloudflare
       - run: npm run test:images
       - name: Check Worker package
-        run: npm run deploy:cloudflare -- --dry-run
+        run: |
+          test -d .open-next/assets/cdn-cgi/_next_cache
+          npm run deploy:cloudflare -- --dry-run
       - name: Smoke test the local Worker
         run: |
           base=http://127.0.0.1:8787
