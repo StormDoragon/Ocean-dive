@@ -4,7 +4,7 @@ This branch builds the `thenucleon-staging` Worker. It serves the existing Next.
 
 ## Build and verify locally
 
-Use Node.js 22. Install from the lockfile and build the same artifact that Workers Builds deploys.
+Use Node.js 22. Install from the lockfile and build the same artifact that GitHub Actions deploys.
 
 ```sh
 npm ci
@@ -14,22 +14,22 @@ npm run preview:cloudflare
 
 The build runs the repository's catalog validator and image preparation. Check `/sitemap.xml`, `/robots.txt`, discovery detail pages, the globe and map, the mobile menu, and both methods of `/api/ask` before proceeding. Staging uses the built-in query engine and guest saves with an empty environment.
 
-## Connect GitHub in Workers Builds
+## Deploy from GitHub Actions
 
-Use the Cloudflare account that will host staging. Set up the Workers & Pages GitHub app for `StormDoragon/Ocean-dive` and use these settings on the dedicated staging Worker.
+The workflow in `.github/workflows/cloudflare-staging.yml` runs on pushes to `cloudflare/nucleon-staging`. It builds the site, validates the Worker package, and checks all sitemap URLs in the local Workers runtime before publishing. It skips publication if the branch has moved to a newer commit.
 
 | Setting | Value |
 | --- | --- |
 | Worker name | `thenucleon-staging` |
-| Root directory | Repository root |
 | Branch | `cloudflare/nucleon-staging` |
-| Preview builds for other branches | Disabled |
+| GitHub environment | `cloudflare-staging`, restricted to the migration branch |
 | Build command | `npm run build:cloudflare` |
 | Deploy command | `npm run deploy:cloudflare` |
-| Build variable | `NODE_VERSION=22` |
-| Hostname | Account's `workers.dev` subdomain |
+| GitHub environment variable | `CLOUDFLARE_ACCOUNT_ID` |
+| GitHub environment secret | `CLOUDFLARE_API_TOKEN`, Editor for the existing staging Worker only |
+| Hostname | `thenucleon-staging.tquantity-com.workers.dev` |
 
-Select the migration branch in the Git setup before deploying. In the staging Worker's branch settings, Cloudflare calls the branch that deploys to its primary hostname the production branch. Use the Worker deployment history and the GitHub check to verify the deployed commit.
+The deploy step receives the credential after the checks pass. Use the GitHub workflow run and the Cloudflare Worker deployment history to verify the deployed commit.
 
 ## Storage and image delivery
 
