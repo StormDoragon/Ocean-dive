@@ -40,6 +40,8 @@ export default {
     const upstream = url.pathname === "/_next/image"
       ? legacyImageResponse(request, url)
       : await openNext.fetch(request, env, ctx);
+    if (env.NUCLEON_DEPLOYMENT === "production") return upstream;
+
     const response = new Response(upstream.body, upstream);
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;

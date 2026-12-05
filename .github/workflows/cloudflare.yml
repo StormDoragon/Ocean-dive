@@ -1,14 +1,14 @@
-name: Cloudflare staging deployment
+name: Cloudflare Workers deployment
 
 on:
   push:
-    branches: [cloudflare/nucleon-staging]
+    branches: [cloudflare/nucleon-staging, cloudflare/nucleon-production]
 
 permissions:
   contents: read
 
 concurrency:
-  group: thenucleon-staging
+  group: thenucleon-${{ github.ref_name == 'cloudflare/nucleon-production' && 'production' || 'staging' }}
   cancel-in-progress: false
 
 jobs:
@@ -16,11 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment:
-      name: cloudflare-staging
-      url: https://thenucleon-staging.tquantity-com.workers.dev
+      name: ${{ github.ref_name == 'cloudflare/nucleon-production' && 'cloudflare-production' || 'cloudflare-staging' }}
+      url: ${{ github.ref_name == 'cloudflare/nucleon-production' && 'https://thenucleon.com' || 'https://thenucleon-staging.tquantity-com.workers.dev' }}
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       WRANGLER_SEND_METRICS: "false"
+      NUCLEON_DEPLOYMENT: ${{ github.ref_name == 'cloudflare/nucleon-production' && 'production' || 'staging' }}
+      WRANGLER_CONFIG: ${{ github.ref_name == 'cloudflare/nucleon-production' && 'wrangler.production.jsonc' || 'wrangler.jsonc' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -34,11 +36,11 @@ jobs:
       - name: Check Worker package
         run: |
           test -d .open-next/assets/cdn-cgi/_next_cache
-          npm run deploy:cloudflare -- --dry-run
+          npm run deploy:cloudflare -- --config "$WRANGLER_CONFIG" --dry-run
       - name: Smoke test the local Worker
         run: |
           base=http://127.0.0.1:8787
-          ./node_modules/.bin/wrangler dev --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/wrangler.log" 2>&1 &
+          ./node_modules/.bin/wrangler dev --config "$WRANGLER_CONFIG" --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/wrangler.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           if ! curl -fsS --retry 30 --retry-connrefused --retry-delay 1 \
@@ -46,7 +48,7 @@ jobs:
             cat "$RUNNER_TEMP/wrangler.log"
             exit 1
           fi
-          if ! node scripts/test/cloudflare-staging.mjs "$base"; then
+          if ! node scripts/test/cloudflare-worker.mjs "$base"; then
             tail -n 60 "$RUNNER_TEMP/wrangler.log"
             exit 1
           fi
@@ -58,14 +60,14 @@ jobs:
           if [ "$branch_tip" = "$GITHUB_SHA" ]; then
             echo 'deploy=true' >> "$GITHUB_OUTPUT"
           else
-            echo '::notice::The staging branch has moved. Skipping deployment of this commit.'
+            echo '::notice::The deployment branch has moved. Skipping deployment of this commit.'
           fi
-      - name: Deploy the staging Worker
+      - name: Deploy the Worker
         if: steps.branch-tip.outputs.deploy == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          : "${CLOUDFLARE_ACCOUNT_ID:?Set the Cloudflare account ID in the cloudflare-staging environment}"
-          : "${CLOUDFLARE_API_TOKEN:?Set the Worker-scoped token in the cloudflare-staging environment}"
-          npm run deploy:cloudflare
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set the Cloudflare account ID in the selected GitHub environment}"
+          : "${CLOUDFLARE_API_TOKEN:?Set the Worker-scoped token in the selected GitHub environment}"
+          npm run deploy:cloudflare -- --config "$WRANGLER_CONFIG"

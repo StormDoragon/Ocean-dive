@@ -1,6 +1,6 @@
 # The Nucleon on Cloudflare Workers
 
-This branch builds the `thenucleon-staging` Worker. It serves the existing Next.js routes on the account's `workers.dev` hostname. The staging responses use `X-Robots-Tag: noindex, nofollow` and the site continues to emit `https://thenucleon.com` for canonical URLs and sitemap entries.
+The `thenucleon-staging` Worker serves the existing Next.js routes on the account's `workers.dev` hostname. Staging responses use `X-Robots-Tag: noindex, nofollow`, and both builds emit `https://thenucleon.com` for canonical URLs and sitemap entries.
 
 ## Build and verify locally
 
@@ -16,20 +16,17 @@ The build runs the repository's catalog validator and image preparation. Check `
 
 ## Deploy from GitHub Actions
 
-The workflow in `.github/workflows/cloudflare-staging.yml` runs on pushes to `cloudflare/nucleon-staging`. It builds the site, validates the Worker package, and checks all sitemap URLs in the local Workers runtime before publishing. It skips publication if the branch has moved to a newer commit.
+The workflow in `.github/workflows/cloudflare.yml` runs on pushes to `cloudflare/nucleon-staging` and `cloudflare/nucleon-production`. It builds the site, validates the Worker package, and checks all sitemap URLs in the local Workers runtime before publishing. It skips publication if the branch has moved to a newer commit.
 
-| Setting | Value |
-| --- | --- |
-| Worker name | `thenucleon-staging` |
-| Branch | `cloudflare/nucleon-staging` |
-| GitHub environment | `cloudflare-staging`, restricted to the migration branch |
-| Build command | `npm run build:cloudflare` |
-| Deploy command | `npm run deploy:cloudflare` |
-| GitHub environment variable | `CLOUDFLARE_ACCOUNT_ID` |
-| GitHub environment secret | `CLOUDFLARE_API_TOKEN`, Editor for the existing staging Worker only |
-| Hostname | `thenucleon-staging.tquantity-com.workers.dev` |
+| Setting | Staging | Production |
+| --- | --- | --- |
+| Worker | `thenucleon-staging` | `thenucleon-production` |
+| Branch | `cloudflare/nucleon-staging` | `cloudflare/nucleon-production` |
+| GitHub environment | `cloudflare-staging` | `cloudflare-production` |
+| Wrangler configuration | `wrangler.jsonc` | `wrangler.production.jsonc` |
+| Public URL | `thenucleon-staging.tquantity-com.workers.dev` | `thenucleon.com` |
 
-The deploy step receives the credential after the checks pass. Use the GitHub workflow run and the Cloudflare Worker deployment history to verify the deployed commit.
+Restrict each GitHub environment to its matching branch. Both environments require the `CLOUDFLARE_ACCOUNT_ID` variable and a `CLOUDFLARE_API_TOKEN` secret with Editor access to the corresponding Worker. The workflow passes the credential to Wrangler only at deploy time. Use the run and the Cloudflare deployment history to verify the deployed commit.
 
 ## Storage and image delivery
 
@@ -37,4 +34,4 @@ Workers Static Assets holds the public files and the read-only OpenNext prerende
 
 Revisit R2 if static asset limits become a constraint, large media needs a separate publishing lifecycle, or the site adds runtime cache writes. Workers Paid, R2, and Cloudflare Images are separate billing decisions.
 
-Production deployment requires its own Worker configuration, an indexable response policy, the existing `www` to apex redirect, verified SEO and feature parity, and explicit approval before any DNS changes. Check that the Vercel deployment can serve traffic before relying on it for rollback.
+The production build sets `NUCLEON_DEPLOYMENT=production` to omit staging's indexing header. Its Worker serves the apex custom domain, with `workers.dev` and preview hostnames disabled. Cloudflare's zone owns the `www` 308 redirect, including path and query string. Verify both hosts, robots, canonicals, and legacy local and remote `/_next/image` links after cutover. Check that Vercel can serve traffic before relying on it for rollback.

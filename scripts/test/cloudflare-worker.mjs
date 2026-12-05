@@ -4,6 +4,7 @@ import { join, sep } from "node:path";
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:8787").origin;
 const production = "https://thenucleon.com";
+const isProduction = process.env.NUCLEON_DEPLOYMENT === "production";
 
 function request(path, options = {}) {
   return fetch(origin + path, {
@@ -15,7 +16,9 @@ function request(path, options = {}) {
 
 function checkResponse(response, path) {
   assert.equal(response.status, 200, path);
-  assert.match(response.headers.get("x-robots-tag") ?? "", /\bnoindex\b/i, path);
+  const robots = response.headers.get("x-robots-tag") ?? "";
+  if (isProduction) assert.doesNotMatch(robots, /\bnoindex\b/i, path);
+  else assert.match(robots, /\bnoindex\b/i, path);
 }
 
 const sitemap = await request("/sitemap.xml");
@@ -42,7 +45,7 @@ for (let offset = 0; offset < urls.length; offset += batchSize) {
     assert.ok(/type="application\/ld\+json"/.test(html), `Missing JSON-LD on ${url.pathname}`);
   }));
 }
-console.log(`Verified HTTP status, canonical URLs, titles, JSON-LD, and staging noindex on ${urls.length} pages.`);
+console.log(`Verified HTTP status, canonical URLs, titles, JSON-LD, and indexing headers on ${urls.length} pages.`);
 
 const manifest = JSON.parse(await readFile("src/generated/image-manifest.json", "utf8"));
 const variant = Object.values(manifest).flat().find(({ src }) => src.startsWith("/images/resized/"));
@@ -58,6 +61,12 @@ const legacy = await request(`/_next/image?url=${encodeURIComponent(original)}&w
 assert.equal(legacy.status, 307);
 assert.equal(legacy.headers.get("location"), new URL(original, origin).href);
 await legacy.body?.cancel();
+
+const remote = "https://upload.wikimedia.org/wikipedia/commons/a/ae/Artist%27s_impression_of_the_planet_orbiting_Proxima_Centauri.jpg";
+const remoteLegacy = await request(`/_next/image?url=${encodeURIComponent(remote)}&w=480&q=75`);
+assert.equal(remoteLegacy.status, 307);
+assert.equal(remoteLegacy.headers.get("location"), remote);
+await remoteLegacy.body?.cancel();
 
 const ask = await request("/api/ask");
 checkResponse(ask, "/api/ask");
