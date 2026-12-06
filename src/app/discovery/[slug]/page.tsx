@@ -64,7 +64,7 @@ export default async function BlogPostPage({
     "@graph": [
       blogArticleJsonLd(post),
       breadcrumbJsonLd([
-        { name: "Discovery", path: "/discovery" },
+        { name: "Field guides", path: "/discovery" },
         ...(category ? [{ name: category.name, path: `/categories/${category.slug}` }] : []),
         { name: post.title, path: `/discovery/${post.slug}` },
       ]),
@@ -88,7 +88,7 @@ export default async function BlogPostPage({
 
       <nav className="flex flex-wrap items-center gap-x-2 text-sm text-slate-400">
         <Link href="/discovery" className="hover:text-white">
-          Discovery
+          Field guides
         </Link>
         {category ? (
           <>

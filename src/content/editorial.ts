@@ -45,7 +45,7 @@ export const reviewStatuses = {
     description: "A member of the editorial team checked the entry against its recorded sources and documented the review date.",
   },
   "source-verified": {
-    label: "Source verified",
+    label: "Source linked",
     description: "The entry has a traceable primary or institutional source, but a full editorial review has not been recorded.",
   },
   preliminary: {

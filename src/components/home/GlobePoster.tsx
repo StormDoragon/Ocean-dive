@@ -35,13 +35,28 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
   const view = useRef(INITIAL_LONGITUDE);
   const [interactive, setInteractive] = useState(false);
   const [paused, setPaused] = useState(false);
-  const locations = useMemo(() => points.map(p => ({
+  // The compact homepage preview keeps its existing clickable SVG pins but
+  // renders only a geographic sample. The full map still has every entry.
+  const previewPoints = useMemo(() => {
+    const groups = new Map<string, MapPoint[]>();
+    for (const point of points) {
+      const group = groups.get(point.categoryName) ?? [];
+      group.push(point);
+      groups.set(point.categoryName, group);
+    }
+    return [...groups.values()].flatMap((group) => {
+      if (group.length <= 15) return group;
+      const sorted = [...group].sort((a, b) => a.lng - b.lng || a.lat - b.lat || a.slug.localeCompare(b.slug, "en"));
+      return Array.from({ length: 15 }, (_, i) => sorted[Math.round(i * (sorted.length - 1) / 14)]);
+    });
+  }, [points]);
+  const locations = useMemo(() => previewPoints.map(p => ({
     point: p,
     initial: position(p.lat, p.lng, INITIAL_LONGITUDE),
     radius: R * Math.cos(p.lat * DEG),
     longitude: p.lng * DEG,
-  })), [points]);
-  const colors = useMemo(() => [...new Set(points.map(p => p.color))], [points]);
+  })), [previewPoints]);
+  const colors = useMemo(() => [...new Set(previewPoints.map(p => p.color))], [previewPoints]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -173,7 +188,7 @@ export function GlobePoster({ points, active }: { points: MapPoint[]; active: bo
   return (
     <div className="relative h-full w-full">
       <svg ref={svgRef} viewBox="0 0 640 640" role="group" tabIndex={0}
-        aria-label={`Globe of ${points.length} discoveries. Drag or use the left and right arrow keys to turn. Select a point to read its discovery.`}
+        aria-label={`Globe preview with ${previewPoints.length} selected discoveries. Drag or use the left and right arrow keys to turn. Select a point to read its discovery.`}
         className="h-full w-full cursor-grab select-none active:cursor-grabbing" style={{ touchAction: "pan-y pinch-zoom" }}>
         <defs>
           <radialGradient id="globe-sphere" cx="36%" cy="28%" r="76%">

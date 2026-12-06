@@ -18,7 +18,7 @@ export function SiteFooter() {
         <div>
           <h3 className="text-sm font-semibold text-white">Explore</h3>
           <ul className="mt-3 space-y-2 text-sm text-slate-400">
-            <li><Link href="/discovery" className="hover:text-white">Discovery hub</Link></li>
+            <li><Link href="/discovery" className="hover:text-white">Field guides</Link></li>
             <li><Link href="/discoveries" className="hover:text-white">All discoveries</Link></li>
             <li><Link href="/timeline" className="hover:text-white">Timeline</Link></li>
             <li><Link href="/depth" className="hover:text-white">Ocean depth explorer</Link></li>
@@ -37,7 +37,7 @@ export function SiteFooter() {
         <div>
           <h3 className="text-sm font-semibold text-white">Categories</h3>
           <ul className="mt-3 grid grid-cols-1 gap-2 text-sm text-slate-400">
-            {categories.slice(0, 6).map((c) => (
+            {categories.map((c) => (
               <li key={c.slug}>
                 <Link href={`/categories/${c.slug}`} className="hover:text-white">
                   {c.emoji} {c.name}
@@ -57,7 +57,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/5 py-6 text-center text-xs text-slate-500">
         <div className="container-page flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <span>© {new Date().getUTCFullYear()} {site.name}. Built for curiosity.</span>
+          <span>{`© ${new Date().getUTCFullYear()} ${site.name}. Built for curiosity.`}</span>
           <Link href="/sitemap" className="py-2 text-slate-300 hover:text-white">Sitemap</Link>
           <a href="/sitemap.xml" className="py-2 text-slate-300 hover:text-white">XML sitemap</a>
         </div>

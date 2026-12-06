@@ -39,7 +39,7 @@ export const february2008Discoveries: Discovery[] = [
     gallery: ["/images/discoveries/2008/yokohama-iron-oxypnictide-superconductivity-26-kelvin.webp"],
     primarySourceUrl: "https://pubmed.ncbi.nlm.nih.gov/18293989/",
     videoUrls: [],
-    relatedSlugs: ["seattle-monolayer-chromium-triiodide-ferromagnetism"],
+    relatedSlugs: ["seattle-chromium-triiodide-monolayer-ferromagnetism"],
     tags: ["iron-based superconductors", "layered materials", "superconductivity"],
   },
 ];

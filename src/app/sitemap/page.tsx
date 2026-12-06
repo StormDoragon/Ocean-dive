@@ -56,7 +56,7 @@ export default function SitemapPage() {
         </div>
       </section>
       <section>
-        <h2 className="text-2xl font-semibold text-white">Discovery guides</h2>
+        <h2 className="text-2xl font-semibold text-white">Field guides</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {guides.map((guide) => (
             <li key={guide.slug}><Link href={`/discovery/${guide.slug}`} className="link-glow">{guide.title}</Link></li>

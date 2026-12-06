@@ -48,7 +48,7 @@ export default function EditorialStandardsPage() {
 
       <section className="mt-10">
         <h2 className="text-xl font-semibold text-white">Who reviews the entries?</h2>
-        <p className="mt-2 leading-relaxed text-slate-300">The public byline is {editorialTeam.name}. A page is marked editor reviewed only when a review date and reviewer attribution are recorded. Until then, a source-linked entry remains visibly preliminary or source verified.</p>
+        <p className="mt-2 leading-relaxed text-slate-300">The public byline is {editorialTeam.name}. A page is marked editor reviewed only when a review date and reviewer attribution are recorded. The source record and editorial review are displayed separately. A linked source is not itself an editorial review.</p>
         <Link href={editorialTeam.url} className="mt-4 inline-block text-signal underline underline-offset-2">Meet the editorial team →</Link>
       </section>
 

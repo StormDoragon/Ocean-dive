@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">Wear Inside Danish Tomb Pottery Resembles Traces Left by Fermented Milk</title>
+<desc id="desc">Two panels compare corroded interiors of Neolithic vessels from Danish passage tombs with experimental pottery exposed to fermented milk, the closest wear match.</desc>
+<rect width="1200" height="800" fill="#101a29"/>
+<path d="M70 80h61" stroke="#ecb4de" stroke-width="7"/>
+<path d="M70 166h1060m-1060 520h1060" stroke="#3c516b" stroke-width="2"/>
+<g font-family="system-ui,sans-serif">
+<text x="70" y="126" fill="#dce7f4" font-size="24" font-weight="700">THE NUCLEON</text>
+<text x="1130" y="126" text-anchor="end" fill="#aec0d6" font-size="22" font-weight="700">TOMB DISCOVERIES</text>
+<text x="70" y="233" fill="#e6effa" font-size="47" font-weight="700">
+<tspan x="70">Wear Inside Danish Tomb Pottery</tspan>
+<tspan x="70" dy="61">Resembles Traces Left by Fermented Milk</tspan>
+</text>
+<g fill="#19283c" stroke="#3c516b" stroke-width="2">
+<rect x="70" y="382" width="520" height="206" rx="15"/>
+<rect x="610" y="382" width="520" height="206" rx="15"/>
+</g>
+<g fill="#ecb4de" font-weight="700" font-size="40">
+<text x="96" y="458">Neolithic vessels</text>
+<text x="636" y="458">Fermented milk</text>
+</g>
+<g fill="#dce7f4" font-size="25">
+<text x="96" y="516">Corroded surfaces in passage tombs</text>
+<text x="636" y="516">Closest experimental match</text>
+</g>
+<text x="70" y="730" fill="#aec0d6" font-size="18" font-weight="700">EDITORIAL DIAGRAM · NOT PROOF OF CONTENTS</text>
+</g>
+</svg>

@@ -35,7 +35,7 @@ import { site } from "@/lib/site";
 export default function HomePage() {
   const stats = getStats();
   const featured = getFeatured();
-  const recent = getRecent(3);
+  const recent = getRecent(4).filter((d) => d.slug !== featured.slug).slice(0, 3);
   const onThisDay = getOnThisDay();
   const categories = getCategoriesWithCounts();
   const points = toMapPoints(getAll());
