@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import MapPointDirectory from "@/components/geo/MapPointDirectory";
 import { GeoExplorer } from "@/components/geo/GeoExplorer";
 import { getAll } from "@/lib/discoveries";
 import { toMapPoints } from "@/lib/map";
@@ -40,6 +41,7 @@ export default function MapPage() {
           </span>
         ))}
       </div>
+      <MapPointDirectory points={points} />
     </div>
   );
 }

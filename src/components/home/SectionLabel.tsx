@@ -19,7 +19,7 @@ export function SectionLabel({
       <span>
         {children}
         {count != null ? (
-          <span className="text-slate-500"> · {String(count).padStart(2, "0")}</span>
+          <span className="text-slate-500">{' · ' + String(count).padStart(2, "0")}</span>
         ) : null}
       </span>
     </p>

@@ -7,7 +7,7 @@ import type { MapPoint } from "@/components/map/types";
 
 /**
  * 3D interactive globe of discoveries. A self-contained stylized "data globe":
- * a solid on-brand sphere with graticule grid lines and a glowing HTML marker
+ * a solid on-brand sphere with graticule grid lines and a lightweight canvas marker
  * per discovery (placed by lat/lng); clicking a marker opens the discovery.
  * No external textures are fetched, so it renders reliably offline.
  */
@@ -73,24 +73,6 @@ export default function DiscoveryGlobe({
     [],
   );
 
-  const htmlElement = useMemo(
-    () => (d: object) => {
-      const p = d as MapPoint;
-      const a = document.createElement("a");
-      a.href = `/discoveries/${p.slug}`;
-      a.title = `${p.title} (${p.year})`;
-      a.style.cssText = "cursor:pointer;pointer-events:auto;";
-      a.innerHTML = `<span style="
-        display:block;width:12px;height:12px;border-radius:9999px;
-        background:${p.color};border:1.5px solid #03040a;
-        box-shadow:0 0 0 2px ${p.color}55, 0 0 10px ${p.color};
-        transform:translate(-50%,-50%);
-      "></span>`;
-      return a;
-    },
-    [],
-  );
-
   return (
     <div
       ref={containerRef}
@@ -109,11 +91,18 @@ export default function DiscoveryGlobe({
           showAtmosphere
           atmosphereColor="#38e1ff"
           atmosphereAltitude={0.18}
-          htmlElementsData={points}
-          htmlLat={(d: object) => (d as MapPoint).lat}
-          htmlLng={(d: object) => (d as MapPoint).lng}
-          htmlAltitude={0.01}
-          htmlElement={htmlElement}
+          pointsData={points}
+          pointLat={(d: object) => (d as MapPoint).lat}
+          pointLng={(d: object) => (d as MapPoint).lng}
+          pointColor={(d: object) => (d as MapPoint).color}
+          pointRadius={0.27}
+          pointAltitude={0.012}
+          pointResolution={5}
+          pointLabel={(d: object) => (d as MapPoint).title
+            .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}
+          onPointClick={(d: object) => {
+            window.location.assign(`/discoveries/${encodeURIComponent((d as MapPoint).slug)}`);
+          }}
         />
       ) : null}
     </div>

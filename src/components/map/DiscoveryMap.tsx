@@ -2,22 +2,8 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import type { MapPoint } from "./types";
-
-function markerIcon(color: string) {
-  return L.divIcon({
-    className: "bs-marker",
-    html: `<span style="
-      display:block;width:16px;height:16px;border-radius:9999px;
-      background:${color};border:2px solid #03040a;
-      box-shadow:0 0 0 2px ${color}66, 0 0 12px ${color};
-    "></span>`,
-    iconSize: [16, 16],
-    iconAnchor: [8, 8],
-    popupAnchor: [0, -8],
-  });
-}
 
 export default function DiscoveryMap({
   points,
@@ -36,6 +22,7 @@ export default function DiscoveryMap({
         center={center}
         zoom={zoom}
         scrollWheelZoom={false}
+        preferCanvas
         worldCopyJump
         style={{ height: "100%", width: "100%" }}
       >
@@ -58,7 +45,12 @@ export default function DiscoveryMap({
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         {points.map((p) => (
-          <Marker key={p.slug} title={p.title} alt={p.title} position={[p.lat, p.lng]} icon={markerIcon(p.color)}>
+          <CircleMarker
+            key={p.slug}
+            center={[p.lat, p.lng]}
+            radius={6}
+            pathOptions={{ color: "#03040a", weight: 1.5, fillColor: p.color, fillOpacity: 0.95 }}
+          >
             <Popup>
               <div style={{ minWidth: 180 }}>
                 <div style={{ fontSize: 11, opacity: 0.7 }}>
@@ -77,7 +69,7 @@ export default function DiscoveryMap({
                 ) : null}
               </div>
             </Popup>
-          </Marker>
+          </CircleMarker>
         ))}
       </MapContainer>
     </div>

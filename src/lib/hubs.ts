@@ -12,6 +12,35 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+export function canonicalTagSlug(tag: string): string {
+  const slug = slugify(tag);
+  return slug === "black-hole" ? "black-holes" : slug;
+}
+
+const sharedLocations: Record<string, string> = {
+  "space-telescope-science-institute-baltimore": "Space Telescope Science Institute, Baltimore",
+  "johns-hopkins-applied-physics-laboratory-laurel": "Johns Hopkins Applied Physics Laboratory, Laurel",
+  "cern-meyrin": "CERN, Meyrin",
+  "cern-antimatter-factory-meyrin": "CERN Antimatter Factory, Meyrin",
+};
+
+export function canonicalLocationSlug(name: string): string {
+  const slug = slugify(name);
+  if (/^space-telescope-science-institute-baltimore(?:-maryland(?:-usa)?)?(?:-.*-proxy)?$/.test(slug))
+    return "space-telescope-science-institute-baltimore";
+  if (/^johns-hopkins-applied-physics-laboratory-laurel(?:-maryland)?(?:-.*-proxy)?$/.test(slug))
+    return "johns-hopkins-applied-physics-laboratory-laurel";
+  if (/^cern-meyrin-campus(?:-.*-proxy)?$/.test(slug))
+    return "cern-meyrin";
+  if (slug === "cern-antimatter-factory-meyrin-experiment-site-proxy")
+    return "cern-antimatter-factory-meyrin";
+  return slug;
+}
+
+export function isLocationProxy(name: string): boolean {
+  return /\bproxy\b|regional (?:(?:fossil|provenance) )?marker/i.test(name);
+}
+
 export function getDiscoveriesForSubtopic(
   categorySlug: CategorySlug,
   subtopicSlug: string,
@@ -53,14 +82,15 @@ export function getOrganizations() {
 export function getLocations() {
   const grouped = new Map<string, Discovery[]>();
   for (const discovery of getAll()) {
-    const entries = grouped.get(discovery.location.name) ?? [];
+    const slug = canonicalLocationSlug(discovery.location.name);
+    const entries = grouped.get(slug) ?? [];
     entries.push(discovery);
-    grouped.set(discovery.location.name, entries);
+    grouped.set(slug, entries);
   }
   return [...grouped.entries()]
-    .map(([name, discoveries]) => ({
-      name,
-      slug: slugify(name),
+    .map(([slug, discoveries]) => ({
+      name: sharedLocations[slug] ?? discoveries[0].location.name,
+      slug,
       lat: discoveries[0].location.lat,
       lng: discoveries[0].location.lng,
       country: discoveries[0].location.country,
@@ -73,9 +103,9 @@ export function getTags() {
   const grouped = new Map<string, { name: string; slug: string; discoveries: Discovery[] }>();
   for (const discovery of getAll()) {
     for (const tag of discovery.tags) {
-      const slug = slugify(tag);
+      const slug = canonicalTagSlug(tag);
       if (!slug) continue;
-      const hub = grouped.get(slug) ?? { name: tag, slug, discoveries: [] };
+      const hub = grouped.get(slug) ?? { name: slug === "black-holes" ? "Black holes" : tag, slug, discoveries: [] };
       if (!hub.discoveries.includes(discovery)) hub.discoveries.push(discovery);
       grouped.set(slug, hub);
     }

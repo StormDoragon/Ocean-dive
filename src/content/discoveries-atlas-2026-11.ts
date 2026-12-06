@@ -4,7 +4,8 @@ export const atlasAdditions: Discovery[] = [
   {
     "slug": "guangxi-homo-erectus-rainforest-teeth",
     "datePublished": "2026-11-23",
-    "title": "Eight Teeth Place Homo erectus in a Guangxi Rainforest",
+    "dateUpdated": "2026-12-06",
+    "title": "Nine Teeth from Two Guangxi Caves, Eight Attributed to Homo erectus",
     "categorySlug": "archaeology",
     "subtopic": "Human origins",
     "dateDiscovered": "2026-11-18",
@@ -17,7 +18,7 @@ export const atlasAdditions: Discovery[] = [
     "discoveringOrg": "Guangxi and international research teams, including Macquarie University and Southern Cross University",
     "scientificName": "Homo erectus",
     "classification": "Palaeoanthropology · Habitat reconstruction",
-    "summary": "Eight fossil teeth from two caves near Chongzuo put Homo erectus in southern China during the late Middle Pleistocene. The setting matters: the evidence points to a humid, forested landscape.",
+    "summary": "Of nine fossil teeth documented from the Naxian and Baxian caves near Chongzuo, eight were attributed to Homo erectus. The associated evidence points to a humid, forested landscape.",
     "story": {
       "whyThere": "Porcupines carried teeth and bones into chambers in two limestone caves about 15 kilometres apart. The deposits preserved both human teeth and an unusually rich sample of the other mammals that lived nearby. The map marks Chongzuo, the nearest city.",
       "howFound": "One study compared the human teeth with known fossils to identify eight as Homo erectus. A companion study dated the cave deposits using several independent techniques. Animal remains, enamel chemistry and temperature estimates from cave sediments helped the team reconstruct the environment.",
@@ -46,7 +47,8 @@ export const atlasAdditions: Discovery[] = [
     ],
     "relatedSlugs": [
       "yunxian-oldest-in-situ-homo-erectus-crania",
-      "penghu-denisovan-jaw"
+      "penghu-denisovan-jaw",
+      "guangxi-cave-teeth-denisovan-and-unresolved-homo"
     ],
     "tags": [
       "Homo erectus",

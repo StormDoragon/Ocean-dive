@@ -570,7 +570,7 @@ const discoveriesData: RawDiscovery[] = [
     gallery: ["https://upload.wikimedia.org/wikipedia/commons/1/1b/Tonga_Volcano_Plume_Reached_the_Mesosphere_%28GOES-17%29_15_January_2022.jpg", "/images/textures/waves.svg"],
     paperUrl: "https://www.science.org/doi/10.1126/science.abo7063",
     videoUrls: [],
-    relatedSlugs: ["lake-vostok-reached", "solar-orbiter-sun-south-pole", "giants-causeway-volcanic-timeline"],
+    relatedSlugs: ["hunga-tonga-2022-stratospheric-water-vapor-injection", "lake-vostok-reached", "solar-orbiter-sun-south-pole", "giants-causeway-volcanic-timeline"],
     tags: ["volcano", "tonga", "eruption", "atmosphere", "tsunami"],
   },
 
@@ -612,7 +612,7 @@ const discoveriesData: RawDiscovery[] = [
     gallery: ["https://upload.wikimedia.org/wikipedia/commons/1/1c/CMS_Higgs-event.jpg", "/images/textures/grid.svg"],
     paperUrl: "https://www.sciencedirect.com/science/article/pii/S037026931200857X",
     videoUrls: [],
-    relatedSlugs: ["gravitational-waves-gw150914", "nif-fusion-ignition", "lead-to-gold-alice", "xi-cc-plus-doubly-charmed-baryon"],
+    relatedSlugs: ["gravitational-waves-gw150914", "national-ignition-facility-fusion-ignition", "lead-to-gold-alice", "xi-cc-plus-doubly-charmed-baryon"],
     tags: ["particle physics", "standard model", "lhc", "cern", "nobel"],
   },
   {
@@ -653,45 +653,6 @@ const discoveriesData: RawDiscovery[] = [
     videoUrls: [],
     relatedSlugs: ["higgs-boson", "m87-black-hole-image"],
     tags: ["gravitational waves", "ligo", "black holes", "relativity", "nobel"],
-  },
-  {
-    slug: "nif-fusion-ignition",
-    datePublished: "2026-07-17",
-    title: "Fusion Ignition at the NIF",
-    categorySlug: "physics",
-    subtopic: "Fusion energy",
-    year: 2022,
-    dateDiscovered: "2022-12-05",
-    location: {
-      name: "Lawrence Livermore National Laboratory, California, USA",
-      lat: 37.687,
-      lng: -121.706,
-    },
-    discoveringOrg: "Lawrence Livermore National Laboratory",
-    scientificName: undefined,
-    classification: "Physics · Inertial confinement fusion",
-    conservationStatus: undefined,
-    heroImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Preamplifier_at_the_National_Ignition_Facility.jpg/1920px-Preamplifier_at_the_National_Ignition_Facility.jpg",
-    imageAlt: "The preamplifier support structure of the National Ignition Facility, glowing during laser operation.",
-    imageCredit: "Damien Jemison / Lawrence Livermore National Laboratory",
-    imageSourceUrl: "https://commons.wikimedia.org/wiki/File:Preamplifier_at_the_National_Ignition_Facility.jpg",
-    imageLicense: "Public domain (LLNL/DOE)",
-    imageType: "photograph",
-    summary:
-      "For the first time, a fusion reaction produced more energy than the laser energy delivered to the fuel — crossing the long-sought ignition threshold.",
-    story: {
-      whyThere:
-        "The National Ignition Facility focuses 192 lasers onto a tiny capsule of hydrogen fuel to recreate fusion like the Sun's.",
-      howFound:
-        "A December 2022 shot delivered 2.05 MJ of laser energy and released about 3.15 MJ from the fusion fuel — a net energy gain.",
-      whatMakesUnique:
-        "It was the first laboratory demonstration of fusion ignition, a milestone pursued for more than half a century.",
-    },
-    gallery: ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Preamplifier_at_the_National_Ignition_Facility.jpg/1920px-Preamplifier_at_the_National_Ignition_Facility.jpg", "/images/textures/grid.svg"],
-    paperUrl: "https://www.llnl.gov/news/national-ignition-facility-achieves-fusion-ignition",
-    videoUrls: [],
-    relatedSlugs: ["higgs-boson", "gravitational-waves-gw150914"],
-    tags: ["fusion", "energy", "laser", "ignition", "plasma"],
   },
 
   // ────────────────────────── Technology ───────────────────────────
@@ -1100,14 +1061,6 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://www.eso.org/public/news/eso2502/",
     primarySourceUrl: "https://www.eso.org/public/news/eso2502/",
     supportingSources: [
-      {
-        title: "Extreme supersonic winds measured on planet outside our Solar System",
-        url: "https://www.eso.org/public/news/eso2502/",
-        publisher: "European Southern Observatory",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
     relatedSlugs: ["wasp-127b-3d-atmosphere", "hops-315-planet-formation"],
@@ -1155,14 +1108,6 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://doi.org/10.1038/s41586-025-08664-1",
     primarySourceUrl: "https://www.eso.org/public/news/eso2504/",
     supportingSources: [
-      {
-        title: "First 3D observations of an exoplanet's atmosphere reveal a unique climate",
-        url: "https://www.eso.org/public/news/eso2504/",
-        publisher: "European Southern Observatory",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
     relatedSlugs: ["wasp-127b-supersonic-winds", "hops-315-planet-formation"],
@@ -1266,14 +1211,6 @@ const discoveriesData: RawDiscovery[] = [
     primarySourceUrl: "https://mcdonaldobservatory.org/2025/04/vast-molecular-cloud-discovered-near-our-solar-system/",
     supportingSources: [
       {
-        title: "Vast Molecular Cloud Discovered Near Our Solar System",
-        url: "https://mcdonaldobservatory.org/2025/04/vast-molecular-cloud-discovered-near-our-solar-system/",
-        publisher: "McDonald Observatory",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
-      {
         title: "A nearby dark molecular cloud in the Local Bubble",
         url: "https://www.nature.com/articles/s41550-025-02541-7",
         publisher: "Nature Astronomy",
@@ -1328,17 +1265,9 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://alice-collaboration.web.cern.ch/2025-alice-lead-to-gold",
     primarySourceUrl: "https://alice-collaboration.web.cern.ch/2025-alice-lead-to-gold",
     supportingSources: [
-      {
-        title: "ALICE detects the transformation of lead into gold at the LHC",
-        url: "https://alice-collaboration.web.cern.ch/2025-alice-lead-to-gold",
-        publisher: "ALICE Collaboration / CERN",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
-    relatedSlugs: ["higgs-boson", "nif-fusion-ignition"],
+    relatedSlugs: ["higgs-boson", "national-ignition-facility-fusion-ignition"],
     tags: ["particle physics", "cern", "alice", "nuclear physics", "gold"],
   },
   {
@@ -1383,14 +1312,6 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter/Solar_Orbiter_gets_world-first_views_of_the_Sun_s_poles",
     primarySourceUrl: "https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter/Solar_Orbiter_gets_world-first_views_of_the_Sun_s_poles",
     supportingSources: [
-      {
-        title: "Solar Orbiter gets world-first views of the Sun's poles",
-        url: "https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter/Solar_Orbiter_gets_world-first_views_of_the_Sun_s_poles",
-        publisher: "European Space Agency",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
     relatedSlugs: ["hunga-tonga-eruption", "trappist-1-system"],
@@ -1438,14 +1359,6 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://www.eso.org/public/news/eso2512/",
     primarySourceUrl: "https://www.eso.org/public/news/eso2512/",
     supportingSources: [
-      {
-        title: "For the first time, astronomers witness the dawn of a new planetary system",
-        url: "https://www.eso.org/public/news/eso2512/",
-        publisher: "European Southern Observatory",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
     relatedSlugs: ["eos-molecular-cloud", "trappist-1-system"],
@@ -1493,14 +1406,6 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://science.nasa.gov/blogs/webb/2025/08/19/new-moon-discovered-orbiting-uranus-using-nasas-webb-telescope/",
     primarySourceUrl: "https://science.nasa.gov/blogs/webb/2025/08/19/new-moon-discovered-orbiting-uranus-using-nasas-webb-telescope/",
     supportingSources: [
-      {
-        title: "New Moon Discovered Orbiting Uranus Using NASA's Webb Telescope",
-        url: "https://science.nasa.gov/blogs/webb/2025/08/19/new-moon-discovered-orbiting-uranus-using-nasas-webb-telescope/",
-        publisher: "NASA Science",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
     relatedSlugs: ["saturn-128-new-moons", "trappist-1-system"],
@@ -1548,14 +1453,6 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://www.eso.org/public/news/eso2514/",
     primarySourceUrl: "https://www.eso.org/public/news/eso2514/",
     supportingSources: [
-      {
-        title: "Astronomers spot mysterious gamma-ray explosion, unlike any detected before",
-        url: "https://www.eso.org/public/news/eso2514/",
-        publisher: "European Southern Observatory",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
     relatedSlugs: ["m87-black-hole-image", "sagittarius-a-image"],
@@ -1603,14 +1500,6 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://www.eso.org/public/news/eso2516/",
     primarySourceUrl: "https://www.eso.org/public/news/eso2516/",
     supportingSources: [
-      {
-        title: "Six billion tonnes a second: Rogue planet found growing at record rate",
-        url: "https://www.eso.org/public/news/eso2516/",
-        publisher: "European Southern Observatory",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
     relatedSlugs: ["trappist-1-system", "sagittarius-a-image"],
@@ -1653,14 +1542,6 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://australian.museum/blog/amri-news/tiny-fossil-ancient-supercontinents/",
     primarySourceUrl: "https://australian.museum/blog/amri-news/tiny-fossil-ancient-supercontinents/",
     supportingSources: [
-      {
-        title: "The tiny fossil that helps us reexamine the story of how life evolved across ancient supercontinents",
-        url: "https://australian.museum/blog/amri-news/tiny-fossil-ancient-supercontinents/",
-        publisher: "Australian Museum",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
     relatedSlugs: ["dreadnoughtus-titanosaur", "spinosaurus-swimming-tail"],
@@ -1708,14 +1589,6 @@ const discoveriesData: RawDiscovery[] = [
     paperUrl: "https://ethz.ch/en/news-and-events/eth-news/news/2025/12/how-influenza-viruses-enter-our-cells.html",
     primarySourceUrl: "https://ethz.ch/en/news-and-events/eth-news/news/2025/12/how-influenza-viruses-enter-our-cells.html",
     supportingSources: [
-      {
-        title: "How influenza viruses enter our cells",
-        url: "https://ethz.ch/en/news-and-events/eth-news/news/2025/12/how-influenza-viruses-enter-our-cells.html",
-        publisher: "ETH Zurich",
-        tier: "Tier 1",
-        sourceType: "institutional",
-        accessedAt: "2026-07-11",
-      },
     ],
     videoUrls: [],
     relatedSlugs: ["alphafold-protein-structures", "eumillipes-persephone"],
@@ -1746,7 +1619,7 @@ const countryBySlug: Record<string, string> = {
   "hunga-tonga-eruption": "Tonga",
   "higgs-boson": "Switzerland",
   "gravitational-waves-gw150914": "USA",
-  "nif-fusion-ignition": "USA",
+  "national-ignition-facility-fusion-ignition": "USA",
   "alphafold-protein-structures": "United Kingdom",
   "sycamore-quantum-supremacy": "USA",
   "cape-york-detached-reef": "Australia",

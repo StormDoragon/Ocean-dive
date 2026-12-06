@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GlobeErrorBoundary } from "@/components/globe/GlobeErrorBoundary";
 import { GlobePoster } from "./GlobePoster";
@@ -53,6 +54,9 @@ export function HeroGlobe({ points }: { points: MapPoint[] }) {
       }`}>
         <GlobePoster points={points} active={!rendered} />
       </div>
+      <Link href="/map" className="absolute bottom-0 left-1 rounded-full border border-white/15 bg-abyss-950/80 px-3 py-2 text-xs text-slate-200 hover:text-white">
+        Browse all map points →
+      </Link>
     </div>
   );
 }

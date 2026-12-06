@@ -41,6 +41,27 @@ const nextConfig = {
       { protocol: "https", hostname: "www.asi.it" },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/tags/black-hole", destination: "/tags/black-holes", permanent: true },
+      { source: "/locations/cern-antimatter-factory-meyrin-experiment-site-proxy", destination: "/locations/cern-antimatter-factory-meyrin", permanent: true },
+      { source: "/locations/cern-meyrin-campus-experiment-site-proxy", destination: "/locations/cern-meyrin", permanent: true },
+      { source: "/locations/cern-meyrin-campus-research-campus-proxy", destination: "/locations/cern-meyrin", permanent: true },
+      { source: "/locations/johns-hopkins-applied-physics-laboratory-laurel-maryland", destination: "/locations/johns-hopkins-applied-physics-laboratory-laurel", permanent: true },
+      { source: "/locations/johns-hopkins-applied-physics-laboratory-laurel-maryland-new-horizons-mission-map-proxy", destination: "/locations/johns-hopkins-applied-physics-laboratory-laurel", permanent: true },
+      { source: "/locations/johns-hopkins-applied-physics-laboratory-laurel-maryland-research-team-map-proxy", destination: "/locations/johns-hopkins-applied-physics-laboratory-laurel", permanent: true },
+      { source: "/locations/johns-hopkins-applied-physics-laboratory-laurel-mission-operations-proxy", destination: "/locations/johns-hopkins-applied-physics-laboratory-laurel", permanent: true },
+      { source: "/locations/johns-hopkins-applied-physics-laboratory-laurel-mission-team-proxy", destination: "/locations/johns-hopkins-applied-physics-laboratory-laurel", permanent: true },
+      { source: "/locations/space-telescope-science-institute-baltimore-analysis-team-proxy", destination: "/locations/space-telescope-science-institute-baltimore", permanent: true },
+      { source: "/locations/space-telescope-science-institute-baltimore-hubble-science-team-proxy", destination: "/locations/space-telescope-science-institute-baltimore", permanent: true },
+      { source: "/locations/space-telescope-science-institute-baltimore-maryland", destination: "/locations/space-telescope-science-institute-baltimore", permanent: true },
+      { source: "/locations/space-telescope-science-institute-baltimore-maryland-usa", destination: "/locations/space-telescope-science-institute-baltimore", permanent: true },
+      { source: "/locations/space-telescope-science-institute-baltimore-webb-archive-proxy", destination: "/locations/space-telescope-science-institute-baltimore", permanent: true },
+      { source: "/locations/space-telescope-science-institute-baltimore-webb-operations-proxy", destination: "/locations/space-telescope-science-institute-baltimore", permanent: true },
+      { source: "/discoveries/nif-fusion-ignition", destination: "/discoveries/national-ignition-facility-fusion-ignition", permanent: true },
+      { source: "/discoveries/seattle-monolayer-chromium-triiodide-ferromagnetism", destination: "/discoveries/seattle-chromium-triiodide-monolayer-ferromagnetism", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

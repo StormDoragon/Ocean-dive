@@ -5,13 +5,13 @@ const REVIEW_LABELS: Record<
   { label: string; className: string }
 > = {
   "editor-reviewed": { label: "Reviewed", className: "text-signal" },
-  "source-verified": { label: "Source-verified", className: "text-emerald-300" },
+  "source-verified": { label: "Source linked", className: "text-emerald-300" },
   preliminary: { label: "Preliminary", className: "text-amber-300/90" },
 };
 
 /**
  * Trust signal shown wherever a discovery is featured: surfaces the entry's
- * editorial review status (already stored in the content model) as a small
+ * recorded source or editorial status (from the content model) as a small
  * mono badge. Renders nothing when the entry has no recorded status.
  */
 export function ReviewBadge({

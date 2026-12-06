@@ -1,6 +1,6 @@
 import type { Discovery } from "@/content/types";
 import Link from "next/link";
-import { slugify } from "@/lib/hubs";
+import { canonicalLocationSlug, isLocationProxy, slugify } from "@/lib/hubs";
 
 function Row({ label, value }: { label: string; value?: string | number }) {
   if (value === undefined || value === null || value === "") return null;
@@ -32,7 +32,7 @@ export function QuickFacts({ discovery }: { discovery: Discovery }) {
       </h2>
       <dl className="mt-3">
         <Row label="Date discovered" value={formatDate(discovery.dateDiscovered)} />
-        <LinkRow label="Location" value={location.name} href={`/locations/${slugify(location.name)}`} />
+        <LinkRow label={isLocationProxy(location.name) ? "Research base / proxy" : "Location"} value={location.name} href={`/locations/${canonicalLocationSlug(location.name)}`} />
         <Row
           label="Depth"
           value={location.depthMeters != null ? `${location.depthMeters.toLocaleString()} m` : undefined}

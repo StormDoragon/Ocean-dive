@@ -9,11 +9,11 @@ export const site = {
 } as const;
 
 export const nav = [
-  { href: "/discovery", label: "Discovery" },
+  { href: "/discovery", label: "Guides" },
   { href: "/ask", label: "Ask" },
   { href: "/discoveries", label: "Discoveries" },
   { href: "/timeline", label: "Timeline" },
-  { href: "/depth", label: "Depth" },
+  { href: "/depth", label: "Ocean depth" },
   { href: "/tree", label: "Tree of Life" },
   { href: "/map", label: "Map" },
   { href: "/about", label: "About" },
@@ -45,7 +45,7 @@ export const sections = [
   },
   {
     href: "/depth",
-    label: "Ocean Depth",
+    label: "Ocean depth",
     emoji: "🌊",
     description: "Dive through the ocean and see what was found at every depth.",
   },

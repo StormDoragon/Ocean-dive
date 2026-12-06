@@ -1,5 +1,5 @@
 import type { Discovery, SourceTier } from "@/content/types";
-import { reviewStatuses, sourceTierLabel } from "@/content/editorial";
+import { sourceTierLabel } from "@/content/editorial";
 import { getAll } from "@/lib/discoveries";
 
 export interface PublicSource {
@@ -17,6 +17,15 @@ function hostname(url: string): string {
   } catch {
     return "External source";
   }
+}
+
+function canonicalPublisher(label: string, url: string): string {
+  const host = hostname(url);
+  const matches = (domain: string) => host === domain || host.endsWith("." + domain);
+  if (matches("nature.com")) return "Nature";
+  if (matches("nasa.gov")) return "NASA";
+  if (matches("arxiv.org")) return "arXiv";
+  return label;
 }
 
 function inferSource(url: string): Pick<PublicSource, "tier" | "sourceType"> {
@@ -43,7 +52,7 @@ export function getDiscoverySources(discovery: Discovery): PublicSource[] {
         return {
           title: "Primary or originating source",
           url: primaryUrl,
-          publisher: hostname(primaryUrl),
+          publisher: canonicalPublisher(hostname(primaryUrl), primaryUrl),
           tier: discovery.sourceTier ?? inferred.tier,
           sourceType: inferred.sourceType,
           accessedAt: discovery.sourceAccessedAt,
@@ -64,7 +73,7 @@ export function getDiscoverySources(discovery: Discovery): PublicSource[] {
       return {
         title: source.title,
         url: source.url,
-        publisher: source.publisher,
+        publisher: canonicalPublisher(source.publisher, source.url),
         tier: source.tier ?? inferred.tier,
         sourceType: source.sourceType ?? inferred.sourceType,
         accessedAt: source.accessedAt,
@@ -75,20 +84,22 @@ export function getDiscoverySources(discovery: Discovery): PublicSource[] {
 
 export function getReviewPresentation(discovery: Discovery) {
   const sources = getDiscoverySources(discovery);
-  // An explicit status always wins. Otherwise derive an honest default: an
-  // entry with a traceable primary/institutional source is "source-verified"
-  // (its definition), everything else stays "preliminary". This never asserts
-  // an editorial review that has not been recorded.
-  const status =
-    discovery.reviewStatus ?? (sources.length > 0 ? "source-verified" : "preliminary");
-  const statusInfo = reviewStatuses[status];
+  const isEditoriallyReviewed =
+    discovery.reviewStatus === "editor-reviewed" && Boolean(discovery.dateReviewed);
+  const traceableSource = sources.some(
+    (source) => source.sourceType === "paper" || source.sourceType === "institutional",
+  );
   return {
-    label: statusInfo.label,
-    description: statusInfo.description,
+    sourceStatus: traceableSource
+      ? "Primary or institutional source linked"
+      : sources.length > 0
+        ? "Source linked; primary evidence pending"
+        : "No source recorded",
+    editorialStatus: isEditoriallyReviewed ? "Editor reviewed" : "Pending editorial review",
     sourceLabel: sourceTierLabel(discovery.sourceTier ?? sources[0]?.tier),
-    lastReviewed: discovery.dateReviewed,
-    reviewedBy: discovery.reviewedBy,
-    isEditoriallyReviewed: status === "editor-reviewed" && Boolean(discovery.dateReviewed),
+    lastReviewed: isEditoriallyReviewed ? discovery.dateReviewed : undefined,
+    reviewedBy: isEditoriallyReviewed ? discovery.reviewedBy : undefined,
+    isEditoriallyReviewed,
   };
 }
 

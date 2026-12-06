@@ -13,7 +13,7 @@ import { toMapPoints } from "@/lib/map";
 import { getCategory } from "@/content/categories";
 import { editorialTeam } from "@/content/editorial";
 import { formatSourceType, getDiscoverySources, getReviewPresentation } from "@/lib/editorial";
-import { getSubtopics, slugify } from "@/lib/hubs";
+import { canonicalTagSlug, getSubtopics, isLocationProxy, slugify } from "@/lib/hubs";
 import { imagePresentation } from "@/lib/images";
 import {
   breadcrumbJsonLd,
@@ -210,6 +210,9 @@ export default async function DiscoveryPage({
           <section>
             <h2 className="text-lg font-semibold text-white">Mapped location</h2>
             <p className="mt-1 text-sm text-slate-400">{discovery.location.name}</p>
+            {isLocationProxy(discovery.location.name) ? (
+              <p className="mt-1 text-xs text-slate-400">This is a research location or representative marker, not an exact find site.</p>
+            ) : null}
             <div className="mt-4">
               <DiscoveryMapLoader
                 points={points}
@@ -226,7 +229,7 @@ export default async function DiscoveryPage({
               <h2 className="text-lg font-semibold text-white">Tags</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {discovery.tags.map((tag) => (
-                  <Link key={tag} href={`/tags/${slugify(tag)}`} className="pill hover:border-signal/40">#{tag}</Link>
+                  <Link key={tag} href={`/tags/${canonicalTagSlug(tag)}`} className="pill hover:border-signal/40">#{tag}</Link>
                 ))}
               </div>
             </section>
@@ -301,20 +304,23 @@ function EditorialSources({ discovery }: { discovery: ReturnType<typeof getBySlu
           </div>
         ) : null}
         <div className="flex justify-between gap-4">
-          <dt>Last reviewed</dt>
-          <dd className="text-right text-slate-300">{review.lastReviewed ?? "Pending editorial review"}</dd>
+          <dt>Source record</dt>
+          <dd className="text-right text-slate-300">{review.sourceStatus}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt>Status</dt>
-          <dd className="text-right text-slate-300">{review.label}</dd>
+          <dt>Editorial review</dt>
+          <dd className="text-right text-slate-300">{review.editorialStatus}</dd>
         </div>
+        {review.lastReviewed ? (
+          <div className="flex justify-between gap-4">
+            <dt>Last reviewed</dt>
+            <dd className="text-right text-slate-300">{review.lastReviewed}</dd>
+          </div>
+        ) : null}
       </dl>
-      <p className="mt-3 text-xs leading-relaxed text-slate-500">{review.description}</p>
       {review.isEditoriallyReviewed ? (
         <p className="mt-3 text-xs text-slate-400">Reviewed by {review.reviewedBy ?? editorialTeam.name}.</p>
-      ) : (
-        <p className="mt-3 text-xs text-slate-500">Not yet independently reviewed by the editorial team.</p>
-      )}
+      ) : null}
       {sources.length ? (
         <div className="mt-4 border-t border-white/10 pt-3">
           <p className="text-xs font-medium text-slate-300">Sources used for this article</p>

@@ -164,7 +164,7 @@ export const july2022Discoveries: Discovery[] = [
       },
     ],
     videoUrls: [],
-    relatedSlugs: ["southeast-australia-black-summer-smoke-self-lofting-vortex"],
+    relatedSlugs: ["hunga-tonga-eruption", "southeast-australia-black-summer-smoke-self-lofting-vortex"],
     tags: ["Hunga Tonga", "stratosphere", "water vapor"],
   },
   {

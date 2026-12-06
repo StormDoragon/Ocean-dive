@@ -58,11 +58,12 @@ export function DepthExplorer({ zones }: { zones: ZoneWithDiscoveries[] }) {
         <div className="sticky top-24">
           <div className="mb-3 text-center">
             <div className="text-xs uppercase tracking-wide text-slate-400">
-              Current depth
+              Illustrated depth at screen center
             </div>
             <div className="text-3xl font-bold tabular-nums text-white">
               {depth.toLocaleString()} m
             </div>
+            <p className="mt-1.5 text-xs text-slate-400">This estimate follows your scroll position. It is not a live measurement.</p>
           </div>
           <div className="relative flex h-[62vh] flex-col overflow-hidden rounded-xl border border-white/10">
             {zones.map((z, i) => (
@@ -90,6 +91,7 @@ export function DepthExplorer({ zones }: { zones: ZoneWithDiscoveries[] }) {
 
       {/* Zone bands */}
       <div>
+        <p className="mb-4 text-sm text-slate-400 lg:hidden">Scroll to explore approximate ocean depths. Each zone shows its depth range.</p>
         {zones.map((zone, i) => (
           <section
             key={zone.key}

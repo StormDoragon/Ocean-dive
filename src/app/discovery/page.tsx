@@ -6,9 +6,9 @@ import { getCategory } from "@/content/categories";
 import { canonicalUrl, itemListJsonLd, serializeJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Discovery",
+  title: "Field guides",
   description:
-    "The Discovery hub gathers every section of The Nucleon in one place, alongside our growing library of numbered science guides and explainers.",
+    "The Field guides hub gathers every section of The Nucleon in one place, alongside our growing library of numbered science guides and explainers.",
   alternates: { canonical: canonicalUrl("/discovery") },
 };
 
@@ -30,8 +30,8 @@ export default function DiscoveryHubPage() {
       />
 
       <header className="max-w-2xl">
-        <p className="pill">Discovery hub</p>
-        <h1 className="mt-4 text-4xl font-bold tracking-tight text-white">Discovery</h1>
+        <p className="pill">Explore the atlas</p>
+        <h1 className="mt-4 text-4xl font-bold tracking-tight text-white">Field guides</h1>
         <p className="mt-3 text-lg text-slate-300">
           Every part of {site.name} in one place — and the home for our guides. Jump
           into any section below, or read through the numbered library of science
