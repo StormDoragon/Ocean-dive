@@ -113,22 +113,30 @@ export default async function DiscoveryPage({
 
       {/* Hero */}
       <header className="mt-4">
-        <div className="relative aspect-[21/9] overflow-hidden rounded-2xl border border-white/10">
+        <div className={`relative overflow-hidden rounded-2xl border border-white/10 ${image.fullFrame ? "aspect-[3/2] bg-abyss-950" : "aspect-[21/9]"}`}>
           <Image
             src={image.src}
             alt={image.alt}
             fill
             sizes="100vw"
-            className="object-cover"
+            className={image.fullFrame ? "object-contain" : "object-cover"}
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-abyss-950/80 to-transparent" />
-          {image.relationLabel ? (
+          {!image.fullFrame && <div className="absolute inset-0 bg-gradient-to-t from-abyss-950/80 to-transparent" />}
+          {!image.fullFrame && image.relationLabel ? (
             <span className="absolute left-3 top-3 rounded-full bg-abyss-950/85 px-2.5 py-1 text-xs font-medium text-slate-200 ring-1 ring-white/15 backdrop-blur">
               {image.relationLabel}
             </span>
           ) : null}
         </div>
+        {image.fullFrame && (
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-slate-400">
+            {image.relationLabel && <span>{image.relationLabel}</span>}
+            <a href={image.src} className="underline underline-offset-2 hover:text-white" target="_blank" rel="noopener noreferrer">
+              View full-size graphic
+            </a>
+          </div>
+        )}
         {image.credit ? (
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
             <span>{image.visualType}</span>

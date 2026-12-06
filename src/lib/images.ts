@@ -34,6 +34,8 @@ export interface ImagePresentation {
   alt: string;
   /** Human label for the kind of visual — always set, never misleading. */
   visualType: string;
+  /** Data-bearing graphics must never be cropped by the display frame. */
+  fullFrame: boolean;
   isPlaceholder: boolean;
   /** How the image relates to the discovery: exact photo, representative, or art. */
   relation: ImageRelation;
@@ -77,6 +79,7 @@ export function imagePresentation(discovery: Discovery): ImagePresentation {
     src: discovery.heroImage,
     alt,
     visualType,
+    fullFrame: discovery.imageType === "diagram" || discovery.imageType === "data visualization",
     isPlaceholder: placeholder,
     relation,
     relationLabel,

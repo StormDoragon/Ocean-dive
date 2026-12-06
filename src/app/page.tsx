@@ -136,19 +136,21 @@ export default function HomePage() {
           <Reveal className="lg:col-span-2">
             <Link
               href={`/discoveries/${featured.slug}`}
-              className="card group relative flex min-h-[340px] flex-col justify-end overflow-hidden p-6"
+              className={`card group relative flex flex-col overflow-hidden ${featuredImage.fullFrame ? "" : "min-h-[340px] justify-end p-6"}`}
             >
-              <ResilientImage
-                src={featuredImage.src}
-                fallbackSrc={`/images/categories/${featured.categorySlug}.svg`}
-                alt={featuredImage.alt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                className="object-cover opacity-60 transition-transform duration-700 group-hover:scale-105"
-                priority
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-abyss-950 via-abyss-950/40 to-transparent" />
-              <div className="relative">
+              <div className={featuredImage.fullFrame ? "relative aspect-[3/2] max-h-[390px] bg-abyss-950" : "absolute inset-0"}>
+                <ResilientImage
+                  src={featuredImage.src}
+                  fallbackSrc={`/images/categories/${featured.categorySlug}.svg`}
+                  alt={featuredImage.alt}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className={featuredImage.fullFrame ? "object-contain" : "object-cover opacity-60 transition-transform duration-700 group-hover:scale-105"}
+                  priority
+                />
+              </div>
+              {!featuredImage.fullFrame && <div className="absolute inset-0 bg-gradient-to-t from-abyss-950 via-abyss-950/40 to-transparent" />}
+              <div className={featuredImage.fullFrame ? "relative p-5 sm:p-6" : "relative"}>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-wider text-slate-300">
                   <span>{featuredCategory?.name}</span>
                   <span aria-hidden>·</span>
