@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">A coated porous oxide harvests light</title>
+<desc id="desc">Two-panel graphic about the dye-sensitized solar cell. Porous titanium dioxide (TiO2) carries the dye. The cell converted 7.1 to 7.9 percent of simulated sunlight to electricity.</desc>
+<rect width="1200" height="800" fill="#101a29"/>
+<path d="M70 80h61" stroke="#c4b4ff" stroke-width="7"/>
+<path d="M70 166h1060m-1060 520h1060" stroke="#3c516b" stroke-width="2"/>
+<g font-family="system-ui,sans-serif">
+<text x="70" y="126" fill="#dce7f4" font-size="24" font-weight="700">THE NUCLEON</text>
+<text x="1130" y="126" text-anchor="end" fill="#aec0d6" font-size="22" font-weight="700">ENERGY TECHNOLOGY</text>
+<text x="70" y="233" fill="#e6effa" font-size="54" font-weight="700"><tspan>A coated porous oxide</tspan><tspan x="70" dy="63">harvests light</tspan></text>
+<g fill="#19283c" stroke="#3c516b" stroke-width="2"><rect x="70" y="382" width="520" height="206" rx="15"/><rect x="610" y="382" width="520" height="206" rx="15"/></g>
+<g fill="#c8b9ff" font-weight="700" font-size="53"><text x="96" y="477">7.1–7.9%</text><text x="636" y="477">Porous TiO<tspan baseline-shift="sub" font-size="65%">2</tspan></text></g>
+<g fill="#dce7f4" font-size="25"><text x="96" y="532">under simulated solar light</text><text x="636" y="532">carries the light-absorbing dye</text></g>
+<text x="70" y="730" fill="#aec0d6" font-size="18" font-weight="700">EDITORIAL DIAGRAM</text>
+<text x="1130" y="730" text-anchor="end" fill="#aec0d6" font-size="18">1991-10-24</text>
+</g>
+</svg>
