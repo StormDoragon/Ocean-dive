@@ -24,13 +24,13 @@ export function Gallery({
             ? `${base} (view ${i + 1} of ${images.length})`
             : base;
         return (
-          <div key={src + i} className="card relative aspect-[4/3] overflow-hidden">
+          <div key={src + i} className="card relative aspect-[4/3] overflow-hidden bg-abyss-950">
             <Image
               src={src}
               alt={alt}
               fill
               sizes="(max-width: 640px) 50vw, 33vw"
-              className="object-cover"
+              className="object-contain"
             />
           </div>
         );
