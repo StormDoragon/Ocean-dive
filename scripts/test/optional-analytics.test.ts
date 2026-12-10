@@ -62,6 +62,10 @@ test("sends one explicit page view per canonical navigation with no source URL, 
   assert.equal(f.requests.length, 1);
   assert.match(f.requests[0], new RegExp(measurementId));
   assert.equal(f.tags[0].referrerPolicy, "no-referrer");
+  assert.deepEqual(f.commands().slice(0, 2), [
+    ["consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" }],
+    ["consent", "update", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" }],
+  ]);
   const config = f.commands().find(([kind]) => kind === "config")?.[2];
   assert.equal(config.allow_google_signals, false);
   assert.equal(config.allow_ad_personalization_signals, false);

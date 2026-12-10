@@ -41,6 +41,12 @@ export function publicPage(path: string) {
   return `https://thenucleon.com${path.replace(/\/$/, "") || "/"}`;
 }
 
+const advertisingDenied = {
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+};
+
 export function createOptionalAnalytics(win: AnalyticsWindow, doc: Document) {
   let script: HTMLScriptElement | undefined;
   let lastPage: string | null = null;
@@ -94,6 +100,10 @@ export function createOptionalAnalytics(win: AnalyticsWindow, doc: Document) {
         stop();
       };
       script = tag;
+      // Basic consent mode: these are queued only after the visitor opts in.
+      // Do not load the Google tag or send denied-mode pings beforehand.
+      gtag("consent", "default", { ...advertisingDenied, analytics_storage: "denied" });
+      gtag("consent", "update", { ...advertisingDenied, analytics_storage: "granted" });
       gtag("js", new Date());
       gtag("config", measurementId, {
         send_page_view: false,
