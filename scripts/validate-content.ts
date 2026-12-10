@@ -22,7 +22,7 @@ import { validateCatalog, reviewCoverage, type ContentIssue } from "@/lib/valida
 import { discoveries } from "@/content/catalog";
 import { categories } from "@/content/categories";
 import { getAll, getAvailableMonths } from "@/lib/discoveries";
-import { getSubtopics, getOrganizations, getLocations, getTags, getYears } from "@/lib/hubs";
+import { getSubtopics, getOrganizations, getLocations, getTags, getYears, isIndexableEntityHub } from "@/lib/hubs";
 import { monthSlug } from "@/lib/seo";
 import sitemap from "@/app/sitemap";
 
@@ -195,6 +195,30 @@ function sitemapCoverageIssues(): ContentIssue[] {
   const issues: ContentIssue[] = [];
   const entries = sitemap();
   const urls = new Set(entries.map((e) => new URL(e.url).pathname.replace(/\/+$/, "") || "/"));
+  if (urls.size !== entries.length) {
+    issues.push({ level: "error", code: "sitemap-duplicate", message: "The XML sitemap contains duplicate page URLs." });
+  }
+  // These directories deliberately expose single-entry pages to readers while
+  // marking them noindex. Keep the sitemap in lockstep with that metadata.
+  for (const [prefix, hubs] of [
+    ["organizations", getOrganizations()],
+    ["locations", getLocations()],
+    ["tags", getTags()],
+  ] as const) {
+    for (const hub of hubs) {
+      const path = `/${prefix}/${hub.slug}`;
+      if (urls.has(path) !== isIndexableEntityHub(hub)) {
+        issues.push({
+          level: "error",
+          code: "sitemap-indexability-mismatch",
+          message: `${path} does not match its index/noindex metadata.`,
+        });
+      }
+    }
+  }
+  if (urls.has("/saved")) {
+    issues.push({ level: "error", code: "sitemap-noindex", message: "The browser-local Saved page must not appear in the sitemap." });
+  }
   for (const d of discoveries) {
     if (!urls.has(`/discoveries/${d.slug}`)) {
       issues.push({
