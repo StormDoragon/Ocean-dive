@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SectionLabel } from "@/components/home/SectionLabel";
-import { calendarDayKey, type DayCardEntry } from "@/lib/on-this-day";
+import { pickCalendarDiscovery, type DayCardEntry } from "@/lib/on-this-day";
 
 export function OnThisDayCard({
   archive,
@@ -14,22 +14,23 @@ export function OnThisDayCard({
 }) {
   // The server-rendered card is explicitly archival. Never label a build-time
   // selection "On this day": a static deployment can outlive the build date.
-  const [today, setToday] = useState<string | null>(null);
+  const [today, setToday] = useState<Date | null>(null);
 
   useEffect(() => {
-    const refresh = () => setToday(calendarDayKey(new Date()));
+    const refresh = () => setToday(new Date());
     refresh();
     // A tab left open overnight should change its label at the next local day.
     const timer = window.setInterval(refresh, 60_000);
     return () => window.clearInterval(timer);
   }, []);
 
-  const match = today ? byDay[today] : undefined;
-  const entry = match ?? archive;
+  const { entry, exact } = today
+    ? pickCalendarDiscovery(byDay, archive, today)
+    : { entry: archive, exact: false };
 
   return (
     <div className="card flex h-full flex-col p-6">
-      <SectionLabel>{match ? "On this day in science" : "From the archive"}</SectionLabel>
+      <SectionLabel>{exact ? "On this day in science" : "From the archive"}</SectionLabel>
       <div className="mt-4 font-mono text-[11px] uppercase tracking-wider text-slate-400">
         {new Date(`${entry.dateDiscovered}T00:00:00Z`).toLocaleDateString("en-US", {
           month: "long",
