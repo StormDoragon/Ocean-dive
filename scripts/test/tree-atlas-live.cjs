@@ -33,7 +33,9 @@ async function settleZoom(page, value) {
   await page.waitForFunction(n => Math.abs(parseInt(document.querySelector("#zoom-level").textContent, 10) - n) <= 1, { timeout: 7000 }, value);
 }
 async function check(browser, touch) {
-  const page = await browser.newPage();
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
+  await page.setCacheEnabled(false);
   const label = touch ? "Touch emulation" : "Desktop mouse";
   const errors = [], assetResponses = new Map();
   page.on("pageerror", error => errors.push(error.message));
@@ -99,7 +101,7 @@ async function check(browser, touch) {
     }
     assert.deepEqual(errors, [], "Browser script exceptions");
     console.log(label+" passed, all four first-party assets loaded, no uncaught page errors.");
-  } finally { await page.close(); }
+  } finally { await context.close(); }
 }
 (async () => {
   const browser = await puppeteer.launch({executablePath:process.env.CHROME_PATH,headless:true,timeout:25000,args:["--disable-dev-shm-usage"]});
