@@ -73,8 +73,8 @@ export const referenceReadingByDiscoverySlug: Record<string, ReferenceReading> =
     "Close-up imaging reveals what happened to Dimorphos’s surface and shape. It adds context to DART’s orbital measurement but does not replace the telescope-based timing result."
   ),
   "jwst-rules-out-2024-yr4-lunar-impact": defense(
-    "A posted study reports the 2032 lunar-impact possibility removed",
-    "The linked study is a preprint, not a completed editorial or peer review. An impact probability is conditional on an uncertain orbit: as the observation arc grows, a once-plausible path can disappear. The earlier estimate was not a prediction that a collision would happen."
+    "NASA ruled out the previously possible 2032 lunar impact on March 5, 2026",
+    "NASA's Center for Near-Earth Object Studies used Webb observations from February 18 and 26 to refine the predicted orbit. The linked research preprint is separate from that NASA status determination. A preliminary probability was never a forecast that a collision would happen."
   ),
   "almahata-sitta-predicted-asteroid-fall": defense(
     "A small asteroid tracked before atmospheric entry",

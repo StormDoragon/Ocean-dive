@@ -184,7 +184,7 @@ export const discoveryDeepDivePosts: BlogPost[] = [
       {
         heading: "Why an impact probability can vanish",
         paragraphs: [
-          "Early orbit estimates can include many possible future paths. Later observations narrow that range. A posted preprint on asteroid 2024 YR4 reports that a possible 2032 lunar impact was ruled out after new James Webb Space Telescope observations extended the observation arc. That result should be read with its preprint status in mind. A preliminary possibility was not a forecast that a collision would happen.",
+          "Early orbit estimates can include many possible future paths. Later observations narrow that range. NASA's Center for Near-Earth Object Studies ruled out a possible 2032 lunar impact by March 5, 2026 after Webb observations on February 18 and 26 extended the observation arc. A later research preprint discusses the observations, but NASA's published status determination is independent of the preprint's review status. A preliminary possibility was not a forecast that a collision would happen.",
           "The practical sequence for the public is simpler than an action-movie countdown: detect, observe again, refine the orbit, and communicate the changing uncertainty. If a new assessment removes a possible impact, that is evidence working as intended, not evidence that the earlier uncertainty was a false alarm.",
         ],
       },
@@ -230,6 +230,10 @@ export const discoveryDeepDivePosts: BlogPost[] = [
       {
         label: "ESA — Hera observes the impact crater",
         url: "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+      },
+      {
+        label: "NASA CNEOS — 2024 YR4 lunar impact ruled out, March 5, 2026",
+        url: "https://science.nasa.gov/blogs/planetary-defense/2026/03/05/new-nasa-asteroid-observations-eliminate-chance-of-2032-lunar-impact/",
       },
       {
         label: "NASA Science — DART mission",

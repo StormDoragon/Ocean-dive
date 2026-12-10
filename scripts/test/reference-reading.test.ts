@@ -35,3 +35,10 @@ test("guide lists and per-record backlinks match", () => {
     assert.ok(guide.sources && guide.sources.length >= 3);
   }
 });
+
+test("YR4 record cites NASA's dated status determination, not only a preprint", () => {
+  const record = discoveries.find((entry) => entry.slug === "jwst-rules-out-2024-yr4-lunar-impact");
+  assert.equal(record?.dateDiscovered, "2026-03-05");
+  assert.equal(record?.primarySourceUrl, "https://science.nasa.gov/blogs/planetary-defense/2026/03/05/new-nasa-asteroid-observations-eliminate-chance-of-2032-lunar-impact/");
+  assert.ok(record?.paperUrl?.startsWith("https://arxiv.org/"));
+});
