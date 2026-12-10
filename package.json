@@ -26,7 +26,8 @@
     "sync:notion": "node scripts/sync-notion.mjs",
     "prepare:images": "node scripts/prepare-images.mjs",
     "predev": "npm run prepare:images",
-    "test:images": "tsx scripts/test/pre-sized-images.test.ts"
+    "test:images": "tsx scripts/test/pre-sized-images.test.ts",
+    "test:analytics": "node --import tsx --test scripts/test/optional-analytics.test.ts"
   },
   "dependencies": {
     "@notionhq/client": "^5.22.0",

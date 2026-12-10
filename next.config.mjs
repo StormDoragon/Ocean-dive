@@ -5,10 +5,10 @@
 // the OpenStreetMap detail tiles used by the Leaflet map.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "img-src 'self' data: https://upload.wikimedia.org https://home.cern https://www.asi.it https://tile.openstreetmap.org",
+  "img-src 'self' data: https://upload.wikimedia.org https://home.cern https://www.asi.it https://tile.openstreetmap.org https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com",
   "style-src 'self' 'unsafe-inline'",
-  "script-src 'self' 'unsafe-inline'",
-  "connect-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+  "connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://www.google.com",
   "font-src 'self' data:",
   "frame-ancestors 'none'",
   "base-uri 'self'",

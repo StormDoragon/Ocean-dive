@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { categories } from "@/content/categories";
 import { site } from "@/lib/site";
+import { AnalyticsPreferences } from "./AnalyticsPreferences";
 
 export function SiteFooter() {
   return (
@@ -58,6 +59,8 @@ export function SiteFooter() {
       <div className="border-t border-white/5 py-6 text-center text-xs text-slate-500">
         <div className="container-page flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <span>{`© ${new Date().getUTCFullYear()} ${site.name}. Built for curiosity.`}</span>
+          <AnalyticsPreferences />
+          <Link href="/privacy" className="py-2 text-slate-300 hover:text-white">Privacy</Link>
           <Link href="/sitemap" className="py-2 text-slate-300 hover:text-white">Sitemap</Link>
           <a href="/sitemap.xml" className="py-2 text-slate-300 hover:text-white">XML sitemap</a>
         </div>
