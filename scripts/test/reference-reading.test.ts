@@ -56,8 +56,8 @@ test("colossal squid uses observation date, not announcement date", () => {
 test("river and lake wrecks are separated from marine depth-zone examples", () => {
   const sunlight = getDepthZones().find((zone) => zone.key === "sunlight");
   assert.ok(sunlight);
-  const freshwater = sunlight.freshwaterDiscoveries.map((d) => d.slug);
-  assert.ok(freshwater.includes("lubeck-trave-seventeenth-century-lime-cargo-wreck"));
-  assert.ok(freshwater.includes("manitowoc-lake-michigan-j-c-ames-tug-wreck"));
-  assert.ok(sunlight.discoveries.every((d) => !freshwater.includes(d.slug)));
+  const lakeRiver = sunlight.lakeRiverDiscoveries.map((d) => d.slug);
+  assert.ok(lakeRiver.includes("lubeck-trave-seventeenth-century-lime-cargo-wreck"));
+  assert.ok(lakeRiver.includes("manitowoc-lake-michigan-j-c-ames-tug-wreck"));
+  assert.ok(sunlight.discoveries.every((d) => !lakeRiver.includes(d.slug)));
 });
