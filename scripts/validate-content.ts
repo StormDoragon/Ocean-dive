@@ -14,9 +14,9 @@
  *
  * Run it with:  npm run validate
  */
-import { readdirSync, existsSync, readFileSync } from "node:fs";
+import { readdirSync, existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 
 import { validateCatalog, reviewCoverage, type ContentIssue } from "@/lib/validation/rules";
 import { discoveries } from "@/content/catalog";
@@ -35,8 +35,7 @@ const STRICT = process.argv.includes("--strict");
  * The authoritative set of URLs the site actually serves.
  * ------------------------------------------------------------------ */
 
-/** Static page routes: an app directory with a page file and no dynamic or
- * route-group segment (dynamic routes are covered by the data enumeration). */
+/** Pages and GET handlers with static paths. Dynamic paths are enumerated from data. */
 function staticPageRoutes(): Set<string> {
   const routes = new Set<string>(["/"]);
   // Next.js serves the root sitemap metadata file at /sitemap.xml.
@@ -48,7 +47,10 @@ function staticPageRoutes(): Set<string> {
       if (name.startsWith("[")) continue; // dynamic — enumerated from data
       const nextSegments = name.startsWith("(") && name.endsWith(")") ? segments : [...segments, name];
       const childDir = join(dir, name);
-      if (["page.tsx", "page.ts", "page.jsx", "page.js"].some((f) => existsSync(join(childDir, f)))) {
+      const page = ["page.tsx", "page.ts", "page.jsx", "page.js"].some((f) => existsSync(join(childDir, f)));
+      const handler = ["route.ts", "route.js"].map((f) => join(childDir, f)).find((f) => existsSync(f));
+      const servesGet = handler && /\bexport\s+(?:(?:async\s+)?function|const)\s+GET\b/.test(readFileSync(handler, "utf8"));
+      if (page || servesGet) {
         routes.add("/" + nextSegments.join("/"));
       }
       walk(childDir, nextSegments);
@@ -179,6 +181,8 @@ function internalLinkIssues(valid: Set<string>): ContentIssue[] {
     if (!href.startsWith("/") || href.startsWith("//")) continue;
     const path = href.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
     if (valid.has(path)) continue;
+    const asset = join(PUBLIC_DIR, path);
+    if (asset.startsWith(PUBLIC_DIR + sep) && statSync(asset, { throwIfNoEntry: false })?.isFile()) continue;
     const key = `${path}@${file}`;
     if (seen.has(key)) continue;
     seen.add(key);
