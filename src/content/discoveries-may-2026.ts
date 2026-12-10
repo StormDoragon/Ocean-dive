@@ -94,7 +94,7 @@ export const may2026Discoveries: Discovery[] = [
     categorySlug: "space",
     subtopic: "Planetary defense",
     year: 2026,
-    dateDiscovered: "2026-05-19",
+    dateDiscovered: "2026-03-05",
     location: {
       name: "Space Telescope Science Institute, Baltimore, Maryland, USA",
       lat: 39.332,
@@ -123,6 +123,7 @@ export const may2026Discoveries: Discovery[] = [
     },
     gallery: ["https://upload.wikimedia.org/wikipedia/commons/b/be/Illustration_of_Asteroid_%28Artist%E2%80%99s_Impression%29_%28weic2304a%29.jpeg", "/images/textures/grid.svg"],
     paperUrl: "https://arxiv.org/abs/2605.20498",
+    primarySourceUrl: "https://science.nasa.gov/blogs/planetary-defense/2026/03/05/new-nasa-asteroid-observations-eliminate-chance-of-2032-lunar-impact/",
     videoUrls: [],
     relatedSlugs: ["trappist-1-system", "m87-black-hole-image"],
     tags: ["asteroid", "jwst", "planetary defense", "moon", "near-earth object"],

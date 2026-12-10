@@ -15,6 +15,7 @@ import { editorialTeam } from "@/content/editorial";
 import { formatSourceType, getDiscoverySources, getReviewPresentation } from "@/lib/editorial";
 import { canonicalTagSlug, getSubtopics, isLocationProxy, slugify } from "@/lib/hubs";
 import { imagePresentation } from "@/lib/images";
+import { referenceReadingByDiscoverySlug } from "@/content/reference-reading";
 import {
   breadcrumbJsonLd,
   absoluteImageUrl,
@@ -69,6 +70,7 @@ export default async function DiscoveryPage({
   const category = getCategory(discovery.categorySlug);
   const image = imagePresentation(discovery);
   const related = getRelated(discovery);
+  const reference = referenceReadingByDiscoverySlug[discovery.slug];
   const points = toMapPoints([discovery]);
   const discoveredDate = new Date(`${discovery.dateDiscovered}T00:00:00Z`);
   const discoveryMonth = discoveredDate.getUTCMonth() + 1;
@@ -195,6 +197,22 @@ export default async function DiscoveryPage({
               <StoryBlock heading="What makes it unique" body={discovery.story.whatMakesUnique} />
             </div>
           </section>
+
+          {reference ? (
+            <section className="rounded-2xl border border-signal/20 bg-abyss-900/40 p-6" aria-labelledby="measurement-context">
+              <h2 id="measurement-context" className="text-lg font-semibold text-white">What the evidence means</h2>
+              <p className="mt-3 text-sm font-semibold text-signal">{reference.measurement}</p>
+              <p className="mt-2 leading-relaxed text-slate-300">{reference.interpretation}</p>
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                <Link href={`/discovery/${reference.guideSlug}`} className="font-medium text-signal hover:underline">
+                  Read the {reference.guideLabel} →
+                </Link>
+                {reference.tool ? (
+                  <Link href={reference.tool.href} className="text-slate-200 hover:underline">{reference.tool.label} →</Link>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
 
           <section aria-label="Evidence and sources">
             <h2 className="text-lg font-semibold text-white">Evidence &amp; sources</h2>

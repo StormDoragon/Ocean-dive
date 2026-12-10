@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { BlogImage } from "@/content/blog";
 import { getAllBlogPosts, getBlogPost } from "@/content/blog";
 import { getCategory } from "@/content/categories";
+import { getBySlug } from "@/lib/discoveries";
 import { site } from "@/lib/site";
 import {
   absoluteImageUrl,
@@ -151,6 +152,38 @@ export default async function BlogPostPage({
           {section.image ? <Figure image={section.image} className="mt-6" /> : null}
         </section>
       ))}
+
+      {post.relatedDiscoverySlugs?.length ? (
+        <section className="mt-12" aria-labelledby="guide-records">
+          <h2 id="guide-records" className="text-xl font-semibold text-white">Explore the evidence</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-400">
+            Open the individual discovery records for the original source, observation and remaining limits.
+          </p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {post.relatedDiscoverySlugs.map((recordSlug) => {
+              const record = getBySlug(recordSlug);
+              if (!record) return null;
+              return (
+                <li key={recordSlug}>
+                  <Link href={`/discoveries/${recordSlug}`} className="block h-full rounded-xl border border-white/10 p-4 text-sm text-slate-200 hover:border-signal/50 hover:text-white">
+                    {record.title} <span aria-hidden>→</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {post.relatedTool ? (
+        <section className="mt-8 rounded-2xl border border-signal/20 bg-abyss-900/40 p-6">
+          <h2 className="text-lg font-semibold text-white">Explore it yourself</h2>
+          <p className="mt-2 text-sm text-slate-300">{post.relatedTool.description}</p>
+          <Link href={post.relatedTool.href} className="mt-3 inline-block text-sm font-semibold text-signal hover:underline">
+            {post.relatedTool.label} →
+          </Link>
+        </section>
+      ) : null}
 
       {post.faqs?.length ? (
         <section className="mt-12" aria-labelledby="faq">

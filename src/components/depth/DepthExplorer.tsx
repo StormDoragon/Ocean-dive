@@ -113,7 +113,7 @@ export function DepthExplorer({ zones }: { zones: ZoneWithDiscoveries[] }) {
 
             {zone.discoveries.length === 0 ? (
               <p className="mt-6 rounded-lg border border-dashed border-white/15 p-6 text-center text-sm text-slate-300/80">
-                No catalogued discoveries at this depth yet.
+                No marine discoveries catalogued at this depth yet.
               </p>
             ) : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -122,6 +122,19 @@ export function DepthExplorer({ zones }: { zones: ZoneWithDiscoveries[] }) {
                 ))}
               </div>
             )}
+            {zone.lakeRiverDiscoveries.length > 0 ? (
+              <div className="mt-8 border-t border-white/20 pt-5">
+                <h3 className="text-base font-semibold text-white">Lake and river finds at comparable depths</h3>
+                <p className="mt-1 text-sm text-slate-200/90">
+                  These lake and river wrecks share a numerical depth range with the ocean zone above, but are not open-ocean examples.
+                </p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  {zone.lakeRiverDiscoveries.map((d) => (
+                    <DepthCard key={d.slug} discovery={d} />
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </section>
         ))}
       </div>
