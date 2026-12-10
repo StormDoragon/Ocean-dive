@@ -33,7 +33,7 @@ export default function AboutPage() {
       </p>
 
       <Section
-        title="What this is"
+        title="A source-linked discovery atlas"
         image="/images/about/what-this-is.svg"
         imageAlt="Illustration of an open catalog of scientific discoveries."
       >
@@ -48,7 +48,7 @@ export default function AboutPage() {
       </Section>
 
       <Section
-        title="How it works"
+        title="One research record, many ways to explore"
         image="/images/about/how-it-works.svg"
         imageAlt="Illustration of interlocking data pieces powering many views."
       >
@@ -62,7 +62,7 @@ export default function AboutPage() {
       </Section>
 
       <Section
-        title="Explore the atlas"
+        title="Find a question worth following"
         image="/images/about/roadmap.svg"
         imageAlt="Illustration of a compass charting an exploration roadmap."
       >
@@ -77,7 +77,7 @@ export default function AboutPage() {
       </Section>
 
       <Section
-        title="How it stays free"
+        title="How we plan to keep it free"
         image="/images/about/stays-free.svg"
         imageAlt="Illustration of a growing sprout representing sustainable funding."
       >
@@ -92,7 +92,7 @@ export default function AboutPage() {
       </Section>
 
       <Section
-        title="A note on accuracy"
+        title="How we show evidence and uncertainty"
         image="/images/about/accuracy.svg"
         imageAlt="Illustration of a microscope representing careful fact-checking."
       >
@@ -106,7 +106,7 @@ export default function AboutPage() {
       </Section>
 
       <Section
-        title="Editorial authority"
+        title="Our editorial responsibilities"
         image="/images/about/editorial.svg"
         imageAlt="Illustration of a fountain pen representing editorial oversight."
       >
