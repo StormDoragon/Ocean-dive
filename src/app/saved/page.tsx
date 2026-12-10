@@ -18,8 +18,8 @@ export default function SavedPage() {
         <h1 className="text-3xl font-bold text-white">⭐ Your collection</h1>
         <p className="mt-2 max-w-2xl text-slate-400">
           Save discoveries to build your own collection and earn badges as you
-          explore. Saves work instantly in your browser, and sync to your
-          account when you sign in.
+          explore. Saves stay in this browser unless you sign in where account
+          sync is available.
         </p>
       </header>
 
