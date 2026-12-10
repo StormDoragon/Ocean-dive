@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { TreeExplorer } from "@/components/tree/TreeExplorer";
 import { buildTaxonomyTree } from "@/lib/tree";
 import { canonicalUrl } from "@/lib/seo";
@@ -24,6 +25,17 @@ export default function TreePage() {
           Currently mapping {root.count} species across the tree.
         </p>
       </header>
+
+      <section aria-labelledby="atlas-title" className="card mb-8 p-5 sm:p-6">
+        <h2 id="atlas-title" className="text-xl font-bold text-white">Explore the tree in 3D</h2>
+        <p className="mt-2 max-w-2xl text-slate-300">
+          Trace shared ancestry across bacteria, archaea, and eukaryotes.
+          The 3D atlas features 65 species and 50 broader groups.
+        </p>
+        <Link href="/tree/atlas" prefetch={false} className="mt-4 inline-block rounded-full bg-signal px-5 py-2.5 font-semibold text-abyss-950 hover:bg-signal-400">
+          Open the 3D atlas
+        </Link>
+      </section>
 
       <TreeExplorer root={root} />
     </div>

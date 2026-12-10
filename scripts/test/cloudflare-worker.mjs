@@ -26,6 +26,7 @@ checkResponse(sitemap, "/sitemap.xml");
 const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
 assert.ok(urls.length > 0, "The sitemap must contain page URLs");
 assert.equal(new Set(urls.map(({ href }) => href)).size, urls.length, "Sitemap URLs must be unique");
+assert.ok(urls.some(({ pathname }) => pathname === "/tree/atlas"), "3D tree of life is listed in the sitemap");
 
 const robots = await request("/robots.txt");
 checkResponse(robots, "/robots.txt");
@@ -38,6 +39,19 @@ for (let offset = 0; offset < urls.length; offset += batchSize) {
     const response = await request(url.pathname);
     checkResponse(response, url.pathname);
     const html = await response.text();
+    if (url.pathname === "/tree") assert.ok(html.includes('href="/tree/atlas"'), "Catalog links to the 3D atlas");
+    if (url.pathname === "/tree/atlas") {
+      assert.ok(html.includes('href="/tree"'), "3D atlas links back to the catalog");
+      assert.ok(html.includes('<canvas id="tree"'), "3D atlas canvas is present");
+      const assets = [...html.matchAll(/(?:href|src)="(\/tree-atlas\/[^"]+)"/g)].map((match) => match[1]);
+      assert.deepEqual(assets, ["/tree-atlas/atlas.css", "/tree-atlas/life-data.js", "/tree-atlas/tree-scene.js", "/tree-atlas/atlas.js"]);
+      for (const path of assets) {
+        const asset = await request(path);
+        checkResponse(asset, path);
+        assert.match(asset.headers.get("content-type") ?? "", path.endsWith(".css") ? /text\/css/ : /javascript/);
+        await asset.body?.cancel();
+      }
+    }
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
     assert.ok(canonical, `Missing canonical URL on ${url.pathname}`);
     assert.equal(new URL(canonical).href, url.href, url.pathname);

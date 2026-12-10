@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const sections = [
   ["/", "Home"], ["/discoveries", "All discoveries"], ["/discovery", "Discovery hub"],
   ["/map", "Discovery map"], ["/timeline", "Timeline"], ["/depth", "Ocean depth explorer"],
-  ["/tree", "Tree of life"], ["/ask", "Ask the atlas"], ["/categories", "Categories"],
+  ["/tree", "Tree of life"], ["/tree/atlas", "3D tree of life"], ["/ask", "Ask the atlas"], ["/categories", "Categories"],
   ["/locations", "Locations"], ["/organizations", "Research teams"], ["/tags", "Tags"],
   ["/about", "About The Nucleon"], ["/sources", "Sources"], ["/methodology", "Methodology"],
   ["/editorial-standards", "Editorial standards"], ["/corrections", "Corrections"],
@@ -31,7 +31,11 @@ export default function SitemapPage() {
       <nav aria-labelledby="site-sections">
         <h2 id="site-sections" className="text-2xl font-semibold text-white">Explore the atlas</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {sections.map(([href, label]) => <li key={href}><Link href={href} className="link-glow">{label}</Link></li>)}
+          {sections.map(([href, label]) => (
+            <li key={href}>
+              <Link href={href} prefetch={href === "/tree/atlas" ? false : null} className="link-glow">{label}</Link>
+            </li>
+          ))}
         </ul>
       </nav>
       <section>

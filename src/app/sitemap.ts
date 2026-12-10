@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/timeline",
     "/depth",
     "/tree",
+    "/tree/atlas",
     "/categories",
     "/map",
     "/about",
