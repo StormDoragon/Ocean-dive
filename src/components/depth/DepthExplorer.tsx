@@ -122,14 +122,14 @@ export function DepthExplorer({ zones }: { zones: ZoneWithDiscoveries[] }) {
                 ))}
               </div>
             )}
-            {zone.freshwaterDiscoveries.length > 0 ? (
+            {zone.lakeRiverDiscoveries.length > 0 ? (
               <div className="mt-8 border-t border-white/20 pt-5">
-                <h3 className="text-base font-semibold text-white">Freshwater finds at comparable depths</h3>
+                <h3 className="text-base font-semibold text-white">Lake and river finds at comparable depths</h3>
                 <p className="mt-1 text-sm text-slate-200/90">
-                  These lake and river finds share a numerical depth range but are not examples of a marine ocean zone.
+                  These lake and river wrecks share a numerical depth range with the ocean zone above, but are not open-ocean examples.
                 </p>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {zone.freshwaterDiscoveries.map((d) => (
+                  {zone.lakeRiverDiscoveries.map((d) => (
                     <DepthCard key={d.slug} discovery={d} />
                   ))}
                 </div>
