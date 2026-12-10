@@ -33,9 +33,7 @@ export default function SitemapPage() {
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {sections.map(([href, label]) => (
             <li key={href}>
-              {href === "/tree/atlas"
-                ? <a href={href} className="link-glow">{label}</a>
-                : <Link href={href} className="link-glow">{label}</Link>}
+              <Link href={href} prefetch={href === "/tree/atlas" ? false : null} className="link-glow">{label}</Link>
             </li>
           ))}
         </ul>
