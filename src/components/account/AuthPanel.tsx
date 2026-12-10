@@ -24,10 +24,8 @@ export function AuthPanel() {
           <span className="text-sm font-medium text-white">Guest mode</span>
         </div>
         <p className="mt-2 text-sm text-slate-400">
-          Your saves are stored in this browser. Connect Supabase (see{" "}
-          <code className="text-slate-300">.env.example</code>) to enable
-          accounts that sync across devices — your current saves will carry over
-          when you first sign in.
+          Your saved discoveries stay in this browser. You can return to them
+          here on this device; they are not synced to other devices.
         </p>
       </div>
     );
