@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createOptionalAnalytics, measurementId, optOutKey, preferenceKey, publicPage } from "../../src/lib/optional-analytics";
 
@@ -116,4 +117,13 @@ test("withdrawal after loading stops later views without a second tag", () => {
   f.engine.view("/timeline");
   assert.equal(f.views().length, 2);
   assert.equal(f.requests.length, 1);
+});
+
+
+test("sitewide footer mounts preferences and links to the privacy notice", () => {
+  const footer = readFileSync(new URL("../../src/components/SiteFooter.tsx", import.meta.url), "utf8");
+  const layout = readFileSync(new URL("../../src/app/layout.tsx", import.meta.url), "utf8");
+  assert.match(footer, /<AnalyticsPreferences\s*\/>/);
+  assert.match(footer, /<Link href="\/privacy"/);
+  assert.match(layout, /<SiteFooter\s*\/>/);
 });
