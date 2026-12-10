@@ -1,4 +1,5 @@
 import { discoveryDeepDivePosts } from "./blog-discovery-deep-dives";
+import { oceanDepthGuide } from "./blog-reference-guides";
 import type { CategorySlug } from "./types";
 
 /**
@@ -74,6 +75,10 @@ export type BlogPost = {
   faqs?: BlogFaq[];
   /** External authorities the post draws on, linked at the foot of the article. */
   sources?: { label: string; url: string }[];
+  /** Curated discovery records that provide concrete examples for this guide. */
+  relatedDiscoverySlugs?: string[];
+  /** An interactive tool that helps readers explore the subject. */
+  relatedTool?: { href: string; label: string; description: string };
 };
 
 const originalBlogPosts: BlogPost[] = [
@@ -218,7 +223,7 @@ const originalBlogPosts: BlogPost[] = [
   },
 ];
 
-export const blogPosts: BlogPost[] = [...originalBlogPosts, ...discoveryDeepDivePosts];
+export const blogPosts: BlogPost[] = [...originalBlogPosts, ...discoveryDeepDivePosts, oceanDepthGuide];
 
 const bySlug = new Map(blogPosts.map((post) => [post.slug, post]));
 const byDiscoverySlug = new Map(

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { DepthExplorer } from "@/components/depth/DepthExplorer";
+import { oceanGuideSlug } from "@/content/reference-reading";
 import { getDepthZones, getDeepestDiscovery } from "@/lib/ocean";
 import { canonicalUrl } from "@/lib/seo";
 
@@ -26,6 +28,9 @@ export default function DepthPage() {
             ? ` The deepest find here: “${deepest.title}” at ${deepest.location.depthMeters.toLocaleString()} m.`
             : ""}
         </p>
+        <Link href={`/discovery/${oceanGuideSlug}`} className="mt-4 inline-block text-sm font-medium text-signal hover:underline">
+          How ocean depth is measured, and what these finds mean →
+        </Link>
       </header>
 
       <DepthExplorer zones={zones} />

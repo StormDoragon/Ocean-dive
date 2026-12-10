@@ -1,4 +1,5 @@
 import type { BlogPost } from "./blog";
+import { defenseDiscoverySlugs } from "./reference-reading";
 
 const imageRightsUrl =
   "https://github.com/StormDoragon/Ocean-dive/tree/main/docs/discovery-image-rights";
@@ -111,13 +112,20 @@ export const discoveryDeepDivePosts: BlogPost[] = [
     order: 4,
     slug: "dart-dimorphos-how-humanity-moved-an-asteroid",
     discoverySlug: "dart-dimorphos-orbit-change",
-    title: "DART and Dimorphos: How Humanity Moved an Asteroid",
+    title: "Planetary Defense: What DART Proved and What It Didn't",
     description:
-      "How NASA's DART spacecraft struck Dimorphos, shortened its orbit and turned asteroid deflection from theory into a demonstrated technique.",
+      "A source-led planetary-defense guide to DART's measured orbital change, Hera's close-up evidence, uncertain orbits and the limits of one test.",
     datePublished: "2026-07-15",
+    dateUpdated: "2026-12-10",
     emoji: "🛰️",
     category: "space",
     tags: ["DART", "Dimorphos", "planetary defense", "asteroid"],
+    relatedDiscoverySlugs: defenseDiscoverySlugs,
+    relatedTool: {
+      href: "/timeline",
+      label: "Discovery timeline",
+      description: "Place the impact test beside the observations and follow-up discoveries that changed the picture.",
+    },
     heroImage: {
       src: "/images/discoveries/2022/dart-dimorphos-orbit-change.svg",
       alt: "Editorial illustration of the DART spacecraft approaching the small asteroid Dimorphos in a binary asteroid system.",
@@ -130,9 +138,9 @@ export const discoveryDeepDivePosts: BlogPost[] = [
     keyFacts: [
       { label: "Impact date", value: "September 26, 2022" },
       { label: "Target", value: "Dimorphos, moon of asteroid Didymos" },
-      { label: "Impact speed", value: "About 22,530 km/h" },
       { label: "Orbit before", value: "11 hours 55 minutes" },
       { label: "Initial measured change", value: "About 32 minutes shorter" },
+      { label: "Refined change", value: "33 minutes 15 seconds shorter" },
       { label: "Purpose", value: "Full-scale planetary-defense test" },
     ],
     intro:
@@ -155,15 +163,36 @@ export const discoveryDeepDivePosts: BlogPost[] = [
       {
         heading: "How scientists proved the orbit had changed",
         paragraphs: [
-          "Before impact, Dimorphos took 11 hours and 55 minutes to circle Didymos. Telescopes around the world monitored the binary system after the collision and measured an initial orbital period of about 11 hours and 23 minutes, a shortening of roughly 32 minutes with an uncertainty of about two minutes.",
-          "NASA had defined a change of 73 seconds as the minimum successful result. The first measurement exceeded that benchmark by more than 25 times. Later analyses refined the orbit and examined how the impact reshaped Dimorphos, but the central result was already clear: a spacecraft had intentionally altered the motion of a celestial body.",
+          "Before impact, Dimorphos took 11 hours and 55 minutes to circle Didymos. Telescopes around the world monitored the binary system after the collision and measured an initial shortening of roughly 32 minutes, with an uncertainty of about two minutes. That was an early result, not a final constant.",
+          "With longer follow-up, NASA reported a refined period of 11 hours, 22 minutes and 3 seconds, a shortening of 33 minutes and 15 seconds. Both figures describe the small moon's orbit around Didymos. Neither means the pair's path around the Sun became 33 minutes shorter. This distinction matters because different orbits answer different questions.",
         ],
       },
       {
         heading: "The debris plume did part of the pushing",
         paragraphs: [
           "DART transferred its own momentum to Dimorphos, but the impact also blasted rock and dust away from the asteroid. The recoil from that ejecta amplified the push, much as gas rushing from a balloon sends the balloon in the opposite direction. The amount of amplification depends on the asteroid's structure, strength and surface material.",
-          "That is why one successful impact is not a universal recipe. A future planetary-defense mission would need years of warning and detailed knowledge of its target. DART demonstrated a tool, not a last-minute shield. Its importance is that the tool now has real-world data behind it.",
+          "That is why one successful impact is not a universal recipe. A future planetary-defense response would depend on early discovery, follow-up measurements and knowledge of the specific body. DART demonstrated that a body's motion can be changed; it did not demonstrate a last-minute, all-purpose shield.",
+        ],
+      },
+      {
+        heading: "Hera adds a different kind of evidence",
+        paragraphs: [
+          "Earth-based timing established that Dimorphos's orbital period changed. ESA's Hera later supplied close views of a broad crater, a flattened face and tumbling. That surface evidence helps researchers interpret how the moonlet responded, but it should not be confused with an independent clock measurement of the original orbit change.",
+          "The broader lesson is to combine methods. Telescopes can monitor motion over time; spacecraft images can show the state of a particular surface. A physical response observed at one moonlet does not establish how every asteroid will respond.",
+        ],
+      },
+      {
+        heading: "Why an impact probability can vanish",
+        paragraphs: [
+          "Early orbit estimates can include many possible future paths. Later observations narrow that range. A posted preprint on asteroid 2024 YR4 reports that a possible 2032 lunar impact was ruled out after new James Webb Space Telescope observations extended the observation arc. That result should be read with its preprint status in mind. A preliminary possibility was not a forecast that a collision would happen.",
+          "The practical sequence for the public is simpler than an action-movie countdown: detect, observe again, refine the orbit, and communicate the changing uncertainty. If a new assessment removes a possible impact, that is evidence working as intended, not evidence that the earlier uncertainty was a false alarm.",
+        ],
+      },
+      {
+        heading: "What one test leaves unanswered",
+        paragraphs: [
+          "Bennu shedding small particles, meteorites recovered after the tracked 2008 TC3 fall, and the chemical fingerprint of the ancient Chicxulub impactor show three other ways scientists learn about small bodies. None supplies a single standard asteroid. Size, structure, surface and observational history vary.",
+          "Planetary defense therefore rests as much on measurement and honest uncertainty as on a dramatic demonstration. DART proved a change could be made in a safe test. The next question is how to recognize the kind of object being assessed, with enough time to measure it properly.",
         ],
       },
     ],
@@ -193,6 +222,14 @@ export const discoveryDeepDivePosts: BlogPost[] = [
       {
         label: "NASA — DART impact changed Dimorphos's orbit",
         url: "https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/",
+      },
+      {
+        label: "NASA — refined Dimorphos orbital period and shape",
+        url: "https://www.nasa.gov/missions/dart/nasa-study-asteroids-orbit-shape-changed-after-dart-impact/",
+      },
+      {
+        label: "ESA — Hera observes the impact crater",
+        url: "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
       },
       {
         label: "NASA Science — DART mission",
