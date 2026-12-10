@@ -447,6 +447,7 @@ export const discoveryDeepDivePosts: BlogPost[] = [
     description:
       "A transparent juvenile colossal squid filmed at 600 metres gave scientists their first confirmed view of the species alive in its natural habitat.",
     datePublished: "2026-07-15",
+    dateUpdated: "2026-12-10",
     emoji: "🦑",
     category: "ocean",
     tags: ["colossal squid", "deep sea", "ROV", "South Atlantic"],
@@ -481,7 +482,7 @@ export const discoveryDeepDivePosts: BlogPost[] = [
         heading: "The encounter near the South Sandwich Islands",
         paragraphs: [
           "On March 9, 2025, researchers aboard Schmidt Ocean Institute's research vessel Falkor (too) were surveying deep-sea biodiversity during the Ocean Census and GoSouth expedition. At about 600 metres depth, SuBastian's cameras encountered a delicate glass-like squid roughly 30 centimetres long.",
-          "The team did not announce the identification immediately. Independent cephalopod specialists examined the footage, including the arrangement of arms and the hooks associated with the species, before confirming it as a juvenile colossal squid.",
+          "The team announced the identification on April 15. Independent cephalopod specialists distinguished the juvenile from the similarly transparent glacial glass squid by hooks midway along its eight arms. Both species have hooks at the ends of their two longer tentacles, so tentacle-tip hooks alone were not the decisive clue.",
         ],
       },
       {
@@ -513,7 +514,7 @@ export const discoveryDeepDivePosts: BlogPost[] = [
       {
         question: "How was the species identified from video?",
         answer:
-          "Independent squid specialists examined diagnostic anatomy visible in the footage, including the characteristic hooks and body form.",
+          "Independent specialists identified hooks midway along its eight arms. Both colossal squid and glacial glass squid have hooks at the ends of their longer tentacles, so those alone were not diagnostic.",
       },
       {
         question: "Is a colossal squid the same as a giant squid?",
@@ -524,7 +525,7 @@ export const discoveryDeepDivePosts: BlogPost[] = [
     sources: [
       {
         label: "Schmidt Ocean Institute — First confirmed live observation",
-        url: "https://schmidtocean.org/cruise-log-post/colossal-squid-first-confirmed-live-observation/",
+        url: "https://schmidtocean.org/first-colossal-squid-footage/",
       },
       {
         label: "Ocean Census — GoSouth expedition",

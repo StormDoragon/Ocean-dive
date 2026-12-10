@@ -9,7 +9,7 @@ export const batch022025Discoveries: Discovery[] = [
     "categorySlug": "ocean",
     "subtopic": "Ocean mysteries",
     "year": 2025,
-    "dateDiscovered": "2025-04-15",
+    "dateDiscovered": "2025-03-09",
     "reviewStatus": "source-verified",
     "sourceTier": "Tier 1",
     "sourceAccessedAt": "2026-07-14",
@@ -34,13 +34,13 @@ export const batch022025Discoveries: Discovery[] = [
     "summary": "An ROV recorded a transparent juvenile colossal squid at about 600 metres depth, providing the first confirmed video of the species alive in its natural deep-sea habitat.",
     "story": {
       "whyThere": "Despite being the world's heaviest known invertebrate, the colossal squid was known mainly from dead specimens, fisheries bycatch, and remains recovered from predators.",
-      "howFound": "The remotely operated vehicle SuBastian filmed the 30-centimetre juvenile during a biodiversity expedition, and independent cephalopod experts verified its hooked tentacles and other diagnostic features.",
+      "howFound": "ROV SuBastian filmed the 30-centimetre juvenile on March 9. Independent experts distinguished it from the similar glacial glass squid by hooks midway along its eight arms; both have hooks at the ends of their two longer tentacles. Schmidt Ocean Institute announced the identification April 15.",
       "whatMakesUnique": "The sighting revealed an early life stage that looks almost glass-like, starkly different from the large opaque adults known from preserved specimens."
     },
     "gallery": [
       "/images/discoveries/2025/juvenile-colossal-squid-filmed.svg"
     ],
-    "primarySourceUrl": "https://schmidtocean.org/cruise-log-post/colossal-squid-first-confirmed-live-observation/",
+    "primarySourceUrl": "https://schmidtocean.org/first-colossal-squid-footage/",
     "videoUrls": [],
     "relatedSlugs": [
       "giant-squid-filmed",

@@ -69,7 +69,14 @@ export const DEPTH_ZONES: DepthZone[] = [
 
 export interface ZoneWithDiscoveries extends DepthZone {
   discoveries: Discovery[];
+  /** Freshwater finds are depth-comparable but are not marine zone examples. */
+  freshwaterDiscoveries: Discovery[];
 }
+
+const freshwaterDiscoverySlugs = new Set([
+  "lubeck-trave-seventeenth-century-lime-cargo-wreck",
+  "manitowoc-lake-michigan-j-c-ames-tug-wreck",
+]);
 
 /** Ocean discoveries that have a recorded depth, grouped into depth zones. */
 export function getDepthZones(): ZoneWithDiscoveries[] {
@@ -82,11 +89,19 @@ export function getDepthZones(): ZoneWithDiscoveries[] {
     discoveries: withDepth
       .filter((d) => {
         const depth = d.location.depthMeters as number;
-        return depth >= zone.min && depth < zone.max;
+        return depth >= zone.min && depth < zone.max && !freshwaterDiscoverySlugs.has(d.slug);
       })
       .sort(
         (a, b) =>
           (a.location.depthMeters as number) - (b.location.depthMeters as number),
+      ),
+    freshwaterDiscoveries: withDepth
+      .filter((d) => {
+        const depth = d.location.depthMeters as number;
+        return depth >= zone.min && depth < zone.max && freshwaterDiscoverySlugs.has(d.slug);
+      })
+      .sort((a, b) =>
+        (a.location.depthMeters as number) - (b.location.depthMeters as number),
       ),
   }));
 }
