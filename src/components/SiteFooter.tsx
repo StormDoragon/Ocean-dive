@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { categories } from "@/content/categories";
 import { site } from "@/lib/site";
+import { AnalyticsPreferences } from "./AnalyticsPreferences";
 
 export function SiteFooter() {
   return (
