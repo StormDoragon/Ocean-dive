@@ -90,7 +90,7 @@ export function AskConsole({ aiEnabled }: { aiEnabled: boolean }) {
         />
         {aiEnabled
           ? "AI answers enabled (Claude)."
-          : "Answered locally by the built-in engine. Add an API key to enable AI answers."}
+          : "Answered by the built-in search and counting engine."}
       </div>
 
       {error ? (
