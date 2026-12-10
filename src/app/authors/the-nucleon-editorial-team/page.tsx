@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { editorialTeam } from "@/content/editorial";
 import { canonicalUrl } from "@/lib/seo";
 
@@ -27,6 +28,12 @@ export default function EditorialTeamPage() {
       <section className="mt-10">
         <h2 className="text-xl font-semibold text-white">Editorial responsibility</h2>
         <p className="mt-2 leading-relaxed text-slate-300">The team is responsible for source selection, structured data accuracy, attribution, review status, correction records, and the separation of scientific evidence from explanatory writing.</p>
+        <p className="mt-4 leading-relaxed text-slate-300">
+          Read our <Link href="/editorial-standards" className="text-signal underline underline-offset-2">editorial standards</Link>,
+          <Link href="/methodology" className="text-signal underline underline-offset-2"> research methodology</Link>, and
+          <Link href="/corrections" className="text-signal underline underline-offset-2"> corrections policy</Link>.
+          Each discovery shows its own source and review status; a linked source alone does not mean a completed editorial review.
+        </p>
       </section>
     </div>
   );

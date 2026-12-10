@@ -21,8 +21,8 @@ export default function AskPage() {
           Ask in plain English. The built-in engine understands depth
           (&ldquo;deeper than 3,000 m&rdquo;), fields, time (&ldquo;since
           2019&rdquo;, &ldquo;this year&rdquo;), counts, and rankings
-          (&ldquo;which countries discover the most?&rdquo;). Add an Anthropic
-          API key to upgrade to full AI answers.
+          (&ldquo;which countries discover the most?&rdquo;). Results link
+          back to the discoveries and sources behind them.
         </p>
       </header>
 

@@ -29,6 +29,8 @@ jobs:
         run: npm run lint
       - name: Validate content + SEO integrity
         run: npm run validate
+      - name: Test homepage calendar boundary
+        run: npx tsx --test scripts/test/on-this-day.test.ts
       - name: Build
         run: npm run build
       - name: Smoke test production server (next start)

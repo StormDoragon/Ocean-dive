@@ -10,6 +10,7 @@ import { DepthNav } from "@/components/home/DepthNav";
 import { HeroGlobe } from "@/components/home/HeroGlobe";
 import { Reveal } from "@/components/home/Reveal";
 import { SectionLabel } from "@/components/home/SectionLabel";
+import { OnThisDayCard } from "@/components/home/OnThisDayCard";
 import { DiscoveryMapLoader } from "@/components/map/DiscoveryMapLoader";
 import { AdSlot } from "@/components/Monetization";
 import {
@@ -38,7 +39,8 @@ export default function HomePage() {
   const recent = getRecent(4).filter((d) => d.slug !== featured.slug).slice(0, 3);
   const onThisDay = getOnThisDay();
   const categories = getCategoriesWithCounts();
-  const points = toMapPoints(getAll());
+  const all = getAll();
+  const points = toMapPoints(all);
   const featuredCategory = getCategory(featured.categorySlug);
   const featuredImage = imagePresentation(featured);
   const recentGuides = getRecentBlogPosts(3);
@@ -173,25 +175,7 @@ export default function HomePage() {
           </Reveal>
 
           <Reveal index={1}>
-            <div className="card flex h-full flex-col p-6">
-              <SectionLabel>On this day in science</SectionLabel>
-              <div className="mt-4 font-mono text-[11px] uppercase tracking-wider text-slate-400">
-                {new Date(onThisDay.dateDiscovered).toLocaleDateString("en-US", {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                  timeZone: "UTC",
-                })}
-              </div>
-              <h3 className="mt-1.5 text-lg font-semibold text-white">{onThisDay.title}</h3>
-              <p className="mt-2 flex-1 text-sm text-slate-400 line-clamp-5">{onThisDay.summary}</p>
-              <Link
-                href={`/discoveries/${onThisDay.slug}`}
-                className="link-glow mt-3 text-sm font-medium"
-              >
-                Read the story →
-              </Link>
-            </div>
+            <OnThisDayCard archive={onThisDay} />
           </Reveal>
         </div>
       </section>
