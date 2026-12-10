@@ -5,28 +5,42 @@ import Link from "next/link";
 import { SectionLabel } from "@/components/home/SectionLabel";
 import { pickCalendarDiscovery, type DayCardEntry } from "@/lib/on-this-day";
 
-export function OnThisDayCard({
-  archive,
-  byDay,
-}: {
-  archive: DayCardEntry;
-  byDay: Record<string, DayCardEntry>;
-}) {
-  // The server-rendered card is explicitly archival. Never label a build-time
-  // selection "On this day": a static deployment can outlive the build date.
+export function OnThisDayCard({ archive }: { archive: DayCardEntry }) {
+  // Static HTML is always labeled as archival. Only a current, exact
+  // visitor-local calendar match can earn the "On this day" label.
   const [today, setToday] = useState<Date | null>(null);
+  const [monthData, setMonthData] = useState<{
+    month: string;
+    byDay: Record<string, DayCardEntry>;
+  } | null>(null);
 
   useEffect(() => {
     const refresh = () => setToday(new Date());
     refresh();
-    // A tab left open overnight should change its label at the next local day.
     const timer = window.setInterval(refresh, 60_000);
     return () => window.clearInterval(timer);
   }, []);
 
-  const { entry, exact } = today
-    ? pickCalendarDiscovery(byDay, archive, today)
-    : { entry: archive, exact: false };
+  const month = today ? String(today.getMonth() + 1).padStart(2, "0") : null;
+  useEffect(() => {
+    if (!month) return;
+    const controller = new AbortController();
+    fetch(`/api/on-this-day/${month}`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Calendar unavailable");
+        return response.json() as Promise<Record<string, DayCardEntry>>;
+      })
+      .then((byDay) => setMonthData({ month, byDay }))
+      .catch(() => {
+        // A failed enhancement leaves the truthful archive card intact.
+      });
+    return () => controller.abort();
+  }, [month]);
+
+  const { entry, exact } =
+    today && monthData?.month === month
+      ? pickCalendarDiscovery(monthData.byDay, archive, today)
+      : { entry: archive, exact: false };
 
   return (
     <div className="card flex h-full flex-col p-6">
