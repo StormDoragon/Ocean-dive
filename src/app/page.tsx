@@ -11,7 +11,6 @@ import { HeroGlobe } from "@/components/home/HeroGlobe";
 import { Reveal } from "@/components/home/Reveal";
 import { SectionLabel } from "@/components/home/SectionLabel";
 import { OnThisDayCard } from "@/components/home/OnThisDayCard";
-import type { DayCardEntry } from "@/lib/on-this-day";
 import { DiscoveryMapLoader } from "@/components/map/DiscoveryMapLoader";
 import { AdSlot } from "@/components/Monetization";
 import {
@@ -42,18 +41,6 @@ export default function HomePage() {
   const categories = getCategoriesWithCounts();
   const all = getAll();
   const points = toMapPoints(all);
-  const calendarDiscoveries: Record<string, DayCardEntry> = {};
-  for (const discovery of all) {
-    const key = discovery.dateDiscovered.slice(5, 10);
-    if (!calendarDiscoveries[key]) {
-      calendarDiscoveries[key] = {
-        slug: discovery.slug,
-        title: discovery.title,
-        summary: discovery.summary,
-        dateDiscovered: discovery.dateDiscovered,
-      };
-    }
-  }
   const featuredCategory = getCategory(featured.categorySlug);
   const featuredImage = imagePresentation(featured);
   const recentGuides = getRecentBlogPosts(3);
@@ -188,7 +175,7 @@ export default function HomePage() {
           </Reveal>
 
           <Reveal index={1}>
-            <OnThisDayCard archive={onThisDay} byDay={calendarDiscoveries} />
+            <OnThisDayCard archive={onThisDay} />
           </Reveal>
         </div>
       </section>
