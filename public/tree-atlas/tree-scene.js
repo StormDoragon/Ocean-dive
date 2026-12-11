@@ -9,6 +9,8 @@
     life: [199, 224, 208]
   };
   const sectors = { bacteria: [-1.48, -0.35], archaea: [-0.35, 0.34], eukaryotes: [0.34, 1.50] };
+  const routeColors = [[117,224,229], [255,188,114], [195,169,255]];
+  const sharedColor = [241,241,201];
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
   const mix = (a, b, t) => a + (b - a) * t;
   const point = (x, y, z) => ({ x, y, z });
@@ -37,6 +39,7 @@
     const lens = 4;
     let width = 0, height = 0, baseScale = 100, frame = 0, prevTime = 0;
     let selected = 'life', domainFilter = null, labels = true, auto = false, hovered = null;
+    let comparison = null;
     let destroyed = false, latestHits = [], labelHits = [], lastZoom = -1;
     let homeX = 0, homeY = 0.43, homeZ = 0;
     let logicalPickRadius = 12;
@@ -132,6 +135,7 @@
     });
     const foot = keep(point(-0.01, -0.115, 0.012));
     edge(foot, root.pos, root, 3.8, 1, false, 0.5);
+    const stemByChild = new Map(edges.filter(e => !e.fine).map(e => [e.owner.id,e]));
     const highlights = new Set(['human', 'octopus', 'oak', 'button-mushroom', 'blue-whale', 'square-archaeon']);
     const annotated = named.slice().sort((a, b) => Number(highlights.has(b.id)) - Number(highlights.has(a.id)) || a.depth - b.depth);
     let timeSeed = seedFor('background stars');
@@ -215,8 +219,8 @@
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
     }
-    function caption(node, major, occupied) {
-      const p = major ? node.captionAnchor : node.pos;
+    function caption(node, major, occupied, accent) {
+      const p = major && !accent ? node.captionAnchor : node.pos;
       if (!visiblePoint(p, major ? 0 : -6)) return;
       const small = width < 480, fontSize = major ? (small ? 12 : 14) : (small ? 11 : 12);
       ctx.font = (major ? '600 ' : '450 ') + fontSize + 'px system-ui, sans-serif';
@@ -231,7 +235,13 @@
         [p.sx + (side < 0 ? lift : -w - lift), p.sy - h / 2],
         [p.sx - w / 2, p.sy + lift]
       ];
-      const color = speciesColors[node.domain];
+      if (accent) {
+        // Sister taxa can lie within a few pixels. Give each callout a free row.
+        for (let row = 1; row <= occupied.length + 1; row++) {
+          for (const sign of [-1,1]) positions.push([p.sx - w / 2, p.sy + sign * row * (h + 5) - h / 2]);
+        }
+      }
+      const color = accent || speciesColors[node.domain];
       for (const [rawX, rawY] of positions) {
         const x = clamp(rawX, 5, Math.max(5, width - w - 5));
         const y = clamp(rawY, 5, Math.max(5, height - h - 5)), rect = { x,y,w,h };
@@ -270,6 +280,8 @@
       }
       points.forEach(project);
       drawFloor(project);
+      const visibleDomain = comparison ? null : domainFilter;
+      if (comparison) { ctx.save(); ctx.globalAlpha = 0.2; }
       latestHits = []; labelHits = [];
       for (const e of edges) e.depth = (e.start.d + e.end.d) / 2;
       edges.sort((a,b) => a.depth - b.depth);
@@ -297,7 +309,7 @@
       };
       for (const e of edges) {
         if (!visiblePoint(e.start, 120) && !visiblePoint(e.end, 120)) continue;
-        const n=e.owner, dim=domainFilter && n.domain!==domainFilter && n!==root;
+        const n=e.owner, dim=visibleDomain && n.domain!==visibleDomain && n!==root;
         if (dim && e.fine) continue;
         const band=Math.floor(e.depth * 11);
         if (band !== depthBand) { flush(); depthBand = band; }
@@ -319,7 +331,7 @@
         }
       }
       flush();
-      const clearNodes = named.filter(n => !domainFilter || n.domain === domainFilter || n === root).sort((a,b) => a.pos.d - b.pos.d);
+      const clearNodes = named.filter(n => !visibleDomain || n.domain === visibleDomain || n === root).sort((a,b) => a.pos.d - b.pos.d);
       for (const n of clearNodes) {
         const color = speciesColors[n.domain], p = n.pos, sprite = glowSprite(n.domain);
         const emphasized = (n.id === selected && n !== root) || n.id === hovered;
@@ -352,7 +364,29 @@
         }
         latestHits.push({ x:p.sx, y:p.sy, d:p.d, id:n.id, tip:false });
       }
-      if (labels) {
+      if (comparison) {
+        ctx.restore();
+        for (const [edge, mask] of comparison.stems) {
+          const color = mask === 1 ? routeColors[0] : mask === 2 ? routeColors[1] : mask === 4 ? routeColors[2] : sharedColor;
+          ctx.beginPath(); trace(edge);
+          ctx.strokeStyle = 'rgba(7,21,20,.96)'; ctx.lineWidth = 5.4; ctx.stroke();
+          ctx.strokeStyle = rgba(color,1); ctx.lineWidth = 2.8; ctx.stroke();
+        }
+        for (const {node, color, joint} of comparison.markers) {
+          const p = node.pos;
+          if (!visiblePoint(p)) continue;
+          ctx.beginPath(); ctx.arc(p.sx,p.sy,joint ? 6 : 4.7,0,Math.PI*2);
+          ctx.fillStyle = joint ? '#0b1815' : rgba(color,1); ctx.fill();
+          ctx.strokeStyle = joint ? rgba(color,1) : '#0b1815'; ctx.lineWidth = 2; ctx.stroke();
+          if (joint) {
+            ctx.beginPath(); ctx.arc(p.sx,p.sy,2,0,Math.PI*2); ctx.fillStyle=rgba(color,1); ctx.fill();
+          }
+        }
+        if (labels) {
+          const occupied = [];
+          for (const {node,color} of comparison.markers) caption(node,true,occupied,color);
+        }
+      } else if (labels) {
         const occupied = [];
         haveLabels.forEach(n => { if (!domainFilter || n.domain === domainFilter) caption(n,true,occupied); });
         if (selectedNode && selectedNode !== root && selectedNode.depth > 1) caption(selectedNode,false,occupied);
@@ -395,7 +429,9 @@
       canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
       homeFraming();
-      if (selected==='life' && !domainFilter) {
+      if (comparison) {
+        fitComparison();
+      } else if (selected==='life' && !domainFilter) {
         camera.x=goal.x=homeX; camera.y=goal.y=homeY; camera.z=goal.z=homeZ;
       }
       schedule();
@@ -430,6 +466,10 @@
       while (stack.length) {
         const n=stack.pop(); group.push(n.pos,...n.tips); stack.push(...n.children);
       }
+      fitPoints(group,1.06,node.depth===1?2.6:3.8,0.73,0.73);
+      schedule();
+    }
+    function fitPoints(group,minZoom,maxZoom,widthRatio,heightRatio) {
       const bounds = { min:[Infinity,Infinity,Infinity], max:[-Infinity,-Infinity,-Infinity] };
       for (const p of group) for (const [i,k] of ['x','y','z'].entries()) {
         bounds.min[i]=Math.min(bounds.min[i],p[k]); bounds.max[i]=Math.max(bounds.max[i],p[k]);
@@ -439,19 +479,66 @@
       const transform=transformFactory(goal);
       let w=0,h=0;
       for (const p of group) { const q=transform(p); w=Math.max(w,Math.abs(q.x)); h=Math.max(h,Math.abs(q.y)); }
-      const fit=Math.min((width*0.73)/(2*baseScale*Math.max(w,0.05)),(height*0.73)/(2*baseScale*Math.max(h,0.05)));
-      goal.zoom=clamp(fit,1.06,node.depth===1?2.6:3.8);
-      schedule();
+      const fit=Math.min((width*widthRatio)/(2*baseScale*Math.max(w,0.05)),(height*heightRatio)/(2*baseScale*Math.max(h,0.05)));
+      goal.zoom=clamp(fit,minZoom,maxZoom);
+    }
+    function fitComparison() {
+      fitPoints(comparison.geometry,0.55,6,0.69,0.66);
+    }
+    function clearComparison(restoreView) {
+      if (!comparison) return;
+      if (restoreView) Object.assign(goal,comparison.previousView);
+      comparison=null;
+      setHover(null); schedule();
+    }
+    function setComparison(paths,ancestorId) {
+      if (!Array.isArray(paths) || paths.length < 2 || paths.length > 3) {
+        clearComparison(true); return;
+      }
+      const routes = paths.map(path => Array.isArray(path) ? path.map(n => byId.get(typeof n === 'string' ? n : n?.id)) : []);
+      const valid = routes.every(path => path[0]===root && path.length>1 && path.every((n,i)=>n && (!i || n.parent===path[i-1].id)));
+      if (!valid || new Set(routes.map(p=>p[p.length-1])).size!==routes.length) { clearComparison(true); return; }
+      function common(a,b) {
+        let i=0;
+        while (i+1<a.length && i+1<b.length && a[i+1]===b[i+1]) i++;
+        return a[i];
+      }
+      const joints=new Set(), splitNodes=[];
+      for (let i=0;i<routes.length;i++) {
+        for (let j=i+1;j<routes.length;j++) splitNodes.push(common(routes[i],routes[j]));
+      }
+      const ancestor=byId.get(ancestorId);
+      if (splitNodes.includes(ancestor)) joints.add(ancestor);
+      splitNodes.forEach(n=>joints.add(n));
+      const firstSplit=splitNodes.reduce((a,b)=>a.depth <= b.depth ? a : b);
+      const stems=new Map(), geometry=[firstSplit.pos];
+      const markers=routes.map((path,i)=>({node:path[path.length-1],color:routeColors[i],joint:false}));
+      for (const node of joints) markers.push({node,color:sharedColor,joint:true});
+      for (const [i,path] of routes.entries()) {
+        for (const node of path.slice(path.indexOf(firstSplit)+1)) {
+          const edge=stemByChild.get(node.id);
+          if (!stems.has(edge)) geometry.push(edge.c1,edge.c2,edge.end);
+          stems.set(edge,(stems.get(edge) || 0) | (1 << i));
+        }
+      }
+      const previousView=comparison ? comparison.previousView : {...goal};
+      comparison={stems,geometry,markers,previousView};
+      setRotate(false); setHover(null);
+      goal.yaw-=Math.atan2(Math.sin(goal.yaw),Math.cos(goal.yaw));
+      goal.pitch=homePitch;
+      fitComparison(); schedule();
     }
     function select(id,focus=true) {
       const node=byId.get(id);
       if (!node) return;
+      clearComparison(true);
       selected=id; setHover(null);
       if (domainFilter && node!==root && node.domain!==domainFilter) domainFilter=null;
       if (focus) { setRotate(false); frameNode(node); }
       schedule();
     }
     function setDomain(id) {
+      clearComparison(true);
       domainFilter=sectors[id] ? id : null;
       selected=domainFilter || 'life'; setHover(null); setRotate(false);
       frameNode(byId.get(selected)); schedule();
@@ -464,6 +551,7 @@
       setRotate(false); goal.yaw+=yaw; goal.pitch=clamp(goal.pitch+pitch,-0.75,0.90); schedule();
     }
     function reset() {
+      clearComparison(true);
       selected='life'; domainFilter=null; setRotate(false); setHover(null); frameNode(root);
     }
     function local(e) { const r=canvas.getBoundingClientRect(); return { x:e.clientX-r.left,y:e.clientY-r.top }; }
@@ -518,7 +606,7 @@
     const observer = typeof ResizeObserver==='function' ? new ResizeObserver(resize) : null;
     observer?.observe(canvas); addListener(window,'resize',resize); resize();
     return {
-      select,setDomain,zoomBy,reset,setRotate,rotateBy,
+      select,setDomain,setComparison,zoomBy,reset,setRotate,rotateBy,
       setLabels(value) { labels=Boolean(value); schedule(); },
       destroy() { destroyed=true; cancelAnimationFrame(frame); observer?.disconnect(); listeners.forEach(fn=>fn()); }
     };

@@ -39,12 +39,15 @@ for (let offset = 0; offset < urls.length; offset += batchSize) {
     const response = await request(url.pathname);
     checkResponse(response, url.pathname);
     const html = await response.text();
-    if (url.pathname === "/tree") assert.ok(html.includes('href="/tree/atlas"'), "Catalog links to the 3D atlas");
+    if (url.pathname === "/tree") {
+      assert.ok(html.includes('href="/tree/atlas"'), "Catalog links to the 3D atlas");
+      assert.ok(html.includes('href="/tree/atlas?challenge=whale"'), "Catalog links to the whale challenge");
+    }
     if (url.pathname === "/tree/atlas") {
       assert.ok(html.includes('href="/tree"'), "3D atlas links back to the catalog");
       assert.ok(html.includes('<canvas id="tree"'), "3D atlas canvas is present");
       const assets = [...html.matchAll(/(?:href|src)="(\/tree-atlas\/[^"]+)"/g)].map((match) => match[1]);
-      assert.deepEqual(assets, ["/tree-atlas/atlas.css", "/tree-atlas/life-data.js", "/tree-atlas/tree-scene.js", "/tree-atlas/atlas.js"]);
+      assert.deepEqual(assets, ["/tree-atlas/atlas.css", "/tree-atlas/kinship.css", "/tree-atlas/life-data.js", "/tree-atlas/tree-scene.js", "/tree-atlas/kinship.js", "/tree-atlas/atlas.js"]);
       for (const path of assets) {
         const asset = await request(path);
         checkResponse(asset, path);

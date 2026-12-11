@@ -30,8 +30,10 @@ export function GET() {
   <script type="application/ld+json">${schema}</script>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/tree-atlas/atlas.css">
+  <link rel="stylesheet" href="/tree-atlas/kinship.css">
   <script defer src="/tree-atlas/life-data.js"></script>
   <script defer src="/tree-atlas/tree-scene.js"></script>
+  <script defer src="/tree-atlas/kinship.js"></script>
   <script defer src="/tree-atlas/atlas.js"></script>
 </head>
 <body>
@@ -60,8 +62,12 @@ export function GET() {
     <section class="stage" aria-label="Three-dimensional tree explorer">
       <div class="stage-head">
         <div><h1>The tree of <em>life</em></h1><p>Discover how living things are related.</p></div>
-        <div class="scope-counter" id="scope-counter"></div>
+        <div class="stage-tools">
+          <div class="scope-counter" id="scope-counter"></div>
+          <button type="button" id="kinship-open" aria-controls="kinship" aria-expanded="false">Whale challenge</button>
+        </div>
       </div>
+      <div id="kinship" hidden></div>
       <div class="view" id="view"><canvas id="tree" tabindex="0" aria-label="Interactive 3D tree. Use arrow keys to orbit and plus or minus to zoom. Use the lineage index or search to explore by name.">The lineage index and field guide contain the named branches.</canvas><div class="tooltip" id="tooltip" hidden></div></div>
       <button class="mobile-selection" id="mobile-selection" hidden></button>
       <div class="stage-controls">
