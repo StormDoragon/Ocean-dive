@@ -6,6 +6,9 @@ on:
       - "public/tree-atlas/**"
       - "src/app/tree/**"
       - "scripts/test/atlas-browser.cjs"
+      - "public/deep-time/**"
+      - "src/app/deep-time/**"
+      - "scripts/test/deep-time-browser.cjs"
       - ".github/workflows/atlas-browser.yml"
   workflow_dispatch:
 
@@ -28,3 +31,4 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/atlas-browser/node_modules"
           export CHROME_PATH="$(command -v google-chrome)"
           node scripts/test/atlas-browser.cjs --fixture "$GITHUB_WORKSPACE"
+          node scripts/test/deep-time-browser.cjs --fixture "$GITHUB_WORKSPACE"

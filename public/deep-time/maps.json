@@ -1,0 +1,45 @@
+{
+  "model": "PaleoMAP PaleoCoastlines v7.3 · A. T. Kocsis and C. R. Scotese",
+  "sourceUrl": "https://zenodo.org/records/7994000",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "paperUrl": "https://doi.org/10.1016/j.earscirev.2020.103463",
+  "note": "The coastlines show modeled high sea levels for each interval. The submerged continental margin extends to the model’s 1,400-metre depth contour. Outlines have been simplified and recolored for display.",
+  "rotation": "PaleoMAP v19o_r1c; age-specific site rotations from modern plate polygons, anchor plate 0.",
+  "inputFiles": "paleocoastlines_v7_shapefiles.zip (CS exposed land and CM continental margins); paleomap_global_plate_model_v19o_r1c.zip (GPML partitions and rotation table)",
+  "projection": "Equirectangular, 0° central meridian; x = 2(lon + 180), y = 2(90 − lat); viewBox 0 0 720 360",
+  "modernSource": "Natural Earth · 1:110m Land v4.1.0",
+  "modernSourceUrl": "https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/",
+  "modernLicense": "Public domain",
+  "modernLicenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+  "slices": {
+    "0": {
+      "ageMa": 0,
+      "file": "/deep-time/maps/0.svg"
+    },
+    "40": {
+      "ageMa": 40,
+      "file": "/deep-time/maps/40.svg"
+    },
+    "70": {
+      "ageMa": 70,
+      "file": "/deep-time/maps/70.svg"
+    },
+    "150": {
+      "ageMa": 150,
+      "file": "/deep-time/maps/150.svg"
+    },
+    "230": {
+      "ageMa": 230,
+      "file": "/deep-time/maps/230.svg"
+    },
+    "375": {
+      "ageMa": 375,
+      "file": "/deep-time/maps/375.svg"
+    },
+    "510": {
+      "ageMa": 510,
+      "file": "/deep-time/maps/510.svg"
+    }
+  }
+}

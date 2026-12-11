@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/depth",
     "/tree",
     "/tree/atlas",
+    "/deep-time",
     "/categories",
     "/map",
     "/about",

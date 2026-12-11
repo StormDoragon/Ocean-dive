@@ -93,6 +93,15 @@ export default async function CategoryPage({
             <span key={s} className="pill">{s}</span>
           ))}
         </div>
+        {category.slug === "dinosaurs-fossils" && (
+          <Link
+            href="/deep-time"
+            prefetch={false}
+            className="mt-5 inline-flex rounded-full border border-signal/40 bg-signal/10 px-4 py-2 text-sm font-semibold text-signal hover:bg-signal/20"
+          >
+            See where fossils lived on Deep Time Earth
+          </Link>
+        )}
         {category.slug === "ocean" ? (
           <Link
             href="/depth"

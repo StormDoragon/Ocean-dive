@@ -1,0 +1,168 @@
+[
+  {
+    "id": "archaeopteryx",
+    "name": "Archaeopteryx",
+    "commonName": "Feathered dinosaur",
+    "scientificName": "Archaeopteryx",
+    "age": "About 150 million years ago",
+    "period": "Late Jurassic",
+    "place": "Solnhofen–Eichstätt, Germany",
+    "description": "Where Bavarian quarries stand today, reefs and small islands once enclosed warm lagoons. Fine lime mud on the lagoon floors preserved the outlines of Archaeopteryx feathers.",
+    "latitude": 48.890278,
+    "longitude": 10.968056,
+    "mapMa": 150,
+    "sourceName": "Senckenberg Natural History Museum",
+    "sourceUrl": "https://museumgoerlitz.senckenberg.de/en/exhibition/permanent-exhibitions/archaeopteryx-nr-11-der-urvogel-zu-besuch-im-senckenberg/",
+    "links": [
+      {
+        "label": "Solnhofen–Eichstätt fossil localities · IUGS",
+        "url": "https://iugs-geoheritage.org/geoheritage_sites/jurassic-solnhofen-eichstatt-archaeopteryx-serial-site/"
+      }
+    ],
+    "localityNote": "The pin represents the Solnhofen–Eichstätt fossil district. Archaeopteryx specimens come from several quarries.",
+    "paleoLatitude": 40.89144,
+    "paleoLongitude": 18.67865,
+    "plateId": 305
+  },
+  {
+    "id": "anomalocaris",
+    "name": "Anomalocaris",
+    "commonName": "Cambrian marine predator",
+    "scientificName": "Anomalocaris canadensis",
+    "age": "About 508 million years ago",
+    "period": "Cambrian",
+    "place": "Walcott Quarry, Canada",
+    "description": "The Burgess Shale in the Canadian Rockies was once a seafloor near the equator. Walcott Quarry preserves the spiny front appendages of a swimming predator that could reach forward to grasp prey.",
+    "latitude": 51.4333,
+    "longitude": -116.4667,
+    "mapMa": 510,
+    "sourceName": "Royal Ontario Museum",
+    "sourceUrl": "https://burgess-shale.rom.on.ca/fossils/anomalocaris-canadensis/",
+    "links": [
+      {
+        "label": "Walcott Quarry collection · Paleobiology Database via Mindat",
+        "url": "https://www.mindat.org/paleo_collection.php?col=152646"
+      },
+      {
+        "label": "How Anomalocaris caught prey · The Nucleon",
+        "url": "/discoveries/burgess-shale-anomalocaris-soft-prey-biomechanics"
+      }
+    ],
+    "localityNote": "The pin marks the approximate Walcott Quarry locality in Yoho National Park.",
+    "paleoLatitude": -0.25085,
+    "paleoLongitude": -80.61265,
+    "plateId": 124
+  },
+  {
+    "id": "tiktaalik",
+    "name": "Tiktaalik",
+    "commonName": "Lobe-finned fish",
+    "scientificName": "Tiktaalik roseae",
+    "age": "About 375 million years ago",
+    "period": "Late Devonian",
+    "place": "Ellesmere Island, Canada",
+    "description": "This Arctic island lay near the equator when Tiktaalik lived. Its river deposits preserve a fish with an enlarged pelvis and sturdy fin bones that could help it support itself in shallow water.",
+    "latitude": 77.164917,
+    "longitude": -86.269283,
+    "mapMa": 375,
+    "sourceName": "Shubin and colleagues · PNAS",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3903263/",
+    "links": [
+      {
+        "label": "Age and anatomy · University of Chicago",
+        "url": "https://news.uchicago.edu/story/discovery-new-fossils-reveals-key-link-evolution-hind-limbs"
+      },
+      {
+        "label": "Tiktaalik’s pelvis · The Nucleon",
+        "url": "/discoveries/ellesmere-tiktaalik-pelvic-girdle-hind-fin"
+      }
+    ],
+    "localityNote": "The pin follows published coordinates for quarry NV2K17 near Bird Fiord, Nunavut. The reconstructed coastline places the quarry just offshore. The rocks at the site record a river.",
+    "paleoLatitude": -1.033,
+    "paleoLongitude": -17.23645,
+    "plateId": 106
+  },
+  {
+    "id": "herrerasaurus",
+    "name": "Herrerasaurus",
+    "commonName": "Early predatory dinosaur",
+    "scientificName": "Herrerasaurus ischigualastensis",
+    "age": "About 230–225 million years ago",
+    "period": "Late Triassic",
+    "place": "Ischigualasto, Argentina",
+    "description": "This two-legged hunter lived in the Ischigualasto basin when South America was part of Pangaea. A skull unearthed there in 1988 preserved long, backward-curving teeth.",
+    "latitude": -30.163333,
+    "longitude": -67.842222,
+    "mapMa": 230,
+    "sourceName": "Paul Sereno · University of Chicago",
+    "sourceUrl": "https://paulsereno.uchicago.edu/exhibits_casts/early_dinosaurs/herrerasaurus/",
+    "links": [
+      {
+        "label": "Ischigualasto geosite · IUGS",
+        "url": "https://iugs-geoheritage.org/geoheritage_sites/triassic-dinosaurs-and-mammalian-reptiles-from-ischigualasto/"
+      }
+    ],
+    "localityNote": "The pin marks the Ischigualasto geosite, a regional reference point for the fossil-bearing rocks.",
+    "paleoLatitude": -44.66072,
+    "paleoLongitude": -34.17355,
+    "plateId": 291
+  },
+  {
+    "id": "protoceratops",
+    "name": "Protoceratops",
+    "commonName": "Beaked dinosaur",
+    "scientificName": "Protoceratops andrewsi",
+    "age": "Estimated 75–71 million years ago",
+    "period": "Late Cretaceous",
+    "place": "Bayanzag, Mongolia",
+    "description": "The red sandstone of the Flaming Cliffs preserves this beaked dinosaur. Layers of dune sand and deposits from shallow ponds record how water sometimes collected between the dunes.",
+    "latitude": 44.136417,
+    "longitude": 103.723333,
+    "mapMa": 70,
+    "sourceName": "Institute for the Study of Mongolian Dinosaurs",
+    "sourceUrl": "https://www.flamingcliffs.org/about/",
+    "links": [
+      {
+        "label": "Dating the Djadokhta Formation · Dashzeveg and colleagues",
+        "url": "https://digitalcommons.unl.edu/geosciencefacpub/209/"
+      },
+      {
+        "label": "Bayn Dzak skeleton · PeerJ",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6657679/"
+      },
+      {
+        "label": "Flaming Cliffs location · McCarthy and colleagues",
+        "url": "https://doi.org/10.1016/j.japb.2022.08.003"
+      }
+    ],
+    "localityNote": "The pin represents the Flaming Cliffs geosite. The 70-million-year map is slightly younger than the estimated age of its fossil beds.",
+    "paleoLatitude": 41.90961,
+    "paleoLongitude": 92.50086,
+    "plateId": 628
+  },
+  {
+    "id": "basilosaurus",
+    "name": "Basilosaurus",
+    "commonName": "Early whale",
+    "scientificName": "Basilosaurus isis",
+    "age": "About 37.5 million years ago",
+    "period": "Eocene",
+    "place": "Wadi Al-Hitan, Egypt",
+    "description": "A whale skeleton found in the Egyptian desert lay beside bones of juvenile Dorudon whales and a large fish. Researchers interpreted these remains as a record of its last meals in the Eocene sea.",
+    "latitude": 29.3603,
+    "longitude": 30.15621,
+    "mapMa": 40,
+    "sourceName": "Voss and colleagues · PLOS ONE",
+    "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0209021",
+    "links": [
+      {
+        "label": "Whale Valley fossil site · IUGS",
+        "url": "https://iugs-geoheritage.org/geoheritage_sites/whale-valley-cetacea-and-sirenia-eocene-fossils-of-wadi-al-hitan/"
+      }
+    ],
+    "localityNote": "The pin follows the published position of skeleton WH 10001 in the Gehannam Formation.",
+    "paleoLatitude": 23.57007,
+    "paleoLongitude": 25.5183,
+    "plateId": 715
+  }
+]

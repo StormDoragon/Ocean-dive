@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import MapPointDirectory from "@/components/geo/MapPointDirectory";
 import { GeoExplorer } from "@/components/geo/GeoExplorer";
 import { getAll } from "@/lib/discoveries";
@@ -26,6 +27,9 @@ export default function MapPage() {
           location. Select a point and open its entry for details. For studies
           spanning several sites, the entry identifies the site or region shown.
         </p>
+        <Link href="/deep-time" prefetch={false} className="link-glow mt-3 inline-block">
+          Explore ancient coastlines on the Deep Time Earth fossil map
+        </Link>
       </header>
 
       <GeoExplorer points={points} />

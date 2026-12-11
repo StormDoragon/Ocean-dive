@@ -27,6 +27,7 @@ const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m
 assert.ok(urls.length > 0, "The sitemap must contain page URLs");
 assert.equal(new Set(urls.map(({ href }) => href)).size, urls.length, "Sitemap URLs must be unique");
 assert.ok(urls.some(({ pathname }) => pathname === "/tree/atlas"), "3D tree of life is listed in the sitemap");
+assert.ok(urls.some(({ pathname }) => pathname === "/deep-time"), "Deep Time Earth is listed in the sitemap");
 
 const robots = await request("/robots.txt");
 checkResponse(robots, "/robots.txt");
@@ -39,6 +40,34 @@ for (let offset = 0; offset < urls.length; offset += batchSize) {
     const response = await request(url.pathname);
     checkResponse(response, url.pathname);
     const html = await response.text();
+    if (url.pathname === "/map" || url.pathname === "/categories/dinosaurs-fossils") {
+      assert.ok(html.includes('href="/deep-time"'), url.pathname + " links to Deep Time Earth");
+    }
+    if (url.pathname === "/deep-time") {
+      assert.ok(html.includes('id="deep-time-map"'), "Deep Time Earth contains the fossil map");
+      const assets = ["/deep-time/deep-time.css", "/deep-time/deep-time.js", "/deep-time/fossils.json"];
+      for (const path of assets) {
+        const asset = await request(path);
+        checkResponse(asset, path);
+        if (path.endsWith(".json")) {
+          assert.ok((await asset.json()).length > 0, "The fossil map has localities to explore");
+        } else {
+          assert.match(asset.headers.get("content-type") ?? "", path.endsWith(".css") ? /text\/css/ : /javascript/);
+          await asset.body?.cancel();
+        }
+      }
+      const mapIndex = await request("/deep-time/maps.json");
+      checkResponse(mapIndex, "/deep-time/maps.json");
+      const { slices } = await mapIndex.json();
+      assert.ok(slices["0"], "The map has a present-day view");
+      for (const { file } of Object.values(slices)) {
+        assert.match(file, /^\/deep-time\/maps\/\d+\.svg$/);
+        const layer = await request(file);
+        checkResponse(layer, file);
+        assert.match(layer.headers.get("content-type") ?? "", /image\/svg\+xml/);
+        await layer.body?.cancel();
+      }
+    }
     if (url.pathname === "/tree") {
       assert.ok(html.includes('href="/tree/atlas"'), "Catalog links to the 3D atlas");
       assert.ok(html.includes('href="/tree/atlas?challenge=whale"'), "Catalog links to the whale challenge");
