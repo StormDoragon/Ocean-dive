@@ -32,7 +32,12 @@
     for(let n=byId.get(id);n;n=byId.get(n.parent)) result.unshift(n);
     return result;
   }
-  const domainOf = new Map(nodes.map(n => [n.id,pathFor(n.id)[1]?.id || 'life']));
+  // Eukaryote ancestry also passes through Archaea. Use the closest
+  // browsing group for the mutually exclusive colors and filter counts.
+  const domainOf = new Map(nodes.map(n => {
+    const group = pathFor(n.id).reverse().find(ancestor => domains.includes(ancestor.id));
+    return [n.id, group?.id || 'life'];
+  }));
   const counts = Object.fromEntries(domains.map(d => [d,nodes.filter(n => domainOf.get(n.id)===d).length]));
   counts.life=nodes.length;
   const photos = window.ATLAS_PHOTOS || [];
@@ -81,8 +86,9 @@
     const id=featureRows[featureIndex],n=byId.get(id),photo=photos.find(p=>p.id===id);
     $('feature-title').textContent=n.name;$('feature-latin').textContent=n.latin;
     const img=$('feature-photo');
+    img.alt=photo?.alt || '';
     const breadcrumb=$('feature-lineage');
-    const fallback=()=>{img.hidden=true;breadcrumb.hidden=false;breadcrumb.replaceChildren();for(const a of pathFor(id).slice(-3,-1))breadcrumb.append(el('span',null,a.name));};
+    const fallback=()=>{img.hidden=true;breadcrumb.hidden=false;breadcrumb.replaceChildren(el('span',null,'Photo unavailable'));for(const a of pathFor(id).slice(-3,-1))breadcrumb.append(el('span',null,a.name));};
     if(photo){img.onerror=fallback;img.src=photo.file;img.hidden=false;breadcrumb.hidden=true;img.style.objectPosition=photo.position||'center';}
     else{img.removeAttribute('src');fallback();}
     $('feature-card').setAttribute('aria-label','Find '+n.name+' in the tree');
@@ -94,10 +100,13 @@
     const n=byId.get(selected),path=pathFor(selected),domain=domainOf.get(selected);
     for(const [id,btn] of domainButtons)btn.setAttribute('aria-pressed',String(id===(filter||'life')));
     const scope=filter||'life';
-    $('scope-counter').replaceChildren(el('i'),document.createTextNode(counts[scope]+' lineages'));
-    $('scope-counter').style.setProperty('--scope',colors[scope]);
-    $('readout').textContent=path.length>3?[path[1].name,'…',n.name].join(' / '):path.map(p=>p.name).join(' / ');
-    $('readout').title=path.map(p=>p.name).join(' / ');
+    let scopeLabel = counts[scope] + ' lineages';
+    if (selected !== 'life' && !domains.includes(selected)) {
+      scopeLabel = children.get(selected).length ? '1 lineage selected' : '1 species selected';
+    }
+    $('scope-counter').replaceChildren(el('i'),document.createTextNode(scopeLabel));
+    $('scope-counter').style.setProperty('--scope',colors[domain]);
+    $('readout').textContent=path.map(p=>p.name).join(' / ');
     const isRoot=selected==='life',panel=$('inspection');panel.hidden=isRoot;$('featured').hidden=!isRoot;
     $('mobile-selection').hidden=isRoot;$('mobile-selection').innerHTML=makeIcon('info');$('mobile-selection').append(document.createTextNode(n.name+' · Details'));
     if(isRoot){panel.replaceChildren();return;}
@@ -170,7 +179,7 @@
   }
   function about(){
     const body=showDialog('About this tree'),content=el('div','info');
-    content.append(el('p',null,LIFE_DATA.note),el('h3',null,'Reading the canopy'),el('p',null,'Select a named branch to see its ancestry. The fine twigs around each species are illustrative. Canopy size does not indicate how many species a group contains.'),el('h3',null,'Scientific references'));
+    content.append(el('p',null,LIFE_DATA.note),el('h3',null,'Reading the canopy'),el('p',null,'Each branch connects two named entries in the atlas. Select a species to read its ancestry, or compare two species to follow their paths to a shared group. The atlas shows a sample of each group’s diversity.'),el('h3',null,'Scientific references'));
     const refs=el('ul');
     LIFE_DATA.sources.forEach(s=>{const li=el('li');li.append(link(s.name,s.url));refs.append(li);});content.append(refs);
     if(photos.length){content.append(el('h3',null,'Specimen photographs'));for(const p of photos){const line=el('p','credit');line.append(link(byId.get(p.id).name,p.url),document.createTextNode(' · '+p.author+' · '));line.append(p.licenseUrl?link(p.license,p.licenseUrl):document.createTextNode(p.license));line.append(document.createTextNode(' · Cropped for display.'));content.append(line);}}
@@ -207,8 +216,7 @@
       scene.setComparison(paths, ancestorId);
       const names = paths.map(path => byId.get(path[path.length - 1]).name).join(" · ");
       $('readout').textContent = names;
-      $('readout').title = names;
-      $('scope-counter').textContent = paths.length + " species";
+      $('scope-counter').textContent = paths.length === 2 ? "Comparing 2 species" : "Tracing 3 species";
       $('inspection').hidden = true;
       $('mobile-selection').hidden = true;
       for (const row of domainButtons.values()) row.setAttribute("aria-pressed", "false");

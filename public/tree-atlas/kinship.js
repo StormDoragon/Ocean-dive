@@ -34,7 +34,7 @@
           </div>
           <div id="kin-answer" hidden>
             <h3 id="kin-verdict" tabindex="-1"></h3>
-            <p>Humans and blue whales share a placental mammal ancestor. Follow the whale shark farther back and all three paths meet at vertebrates in this atlas.</p>
+            <p>Humans and blue whales share a placental mammal ancestor. Follow their path farther back to the jawed vertebrates, where the whale shark joins them in this atlas.</p>
             <div class="kin-legend" aria-label="Highlighted species"></div>
           </div>
         </div>
@@ -51,6 +51,10 @@
             <h3 id="kin-ancestor" tabindex="-1"></h3>
             <p id="kin-explanation"></p>
             <div class="kin-legend" aria-label="Highlighted species"></div>
+            <details id="kin-paths">
+              <summary>Read both paths</summary>
+              <ul id="kin-path-list"></ul>
+            </details>
           </div>
         </div>
         <div id="kin-sharing" class="kin-sharing">
@@ -89,7 +93,7 @@
       for (const key of ["challenge", "compare", "with"]) url.searchParams.delete(key);
       if (mode === "quiz") url.searchParams.set("challenge", "whale");
       if (mode === "pair") {
-        url.searchParams.set("compare", a || "1");
+        url.searchParams.set("compare", a || "edit");
         if (a && b) url.searchParams.set("with", b);
       }
       return url;
@@ -189,13 +193,17 @@
       clearShareStatus();
     }
 
-    function showPair(a, b, focus = false) {
+    function showPair(a, b) {
       showPanel("pair");
       clearResult();
       first.value = byId.get(a)?.name || "";
       second.value = byId.get(b)?.name || "";
       if (paths.has(a) && paths.has(b) && a !== b) tracePair(a, b);
-      if (focus) first.focus();
+    }
+
+    function showStarterPair(replace) {
+      navigate("pair", "human", "blue-whale", replace);
+      showPair("human", "blue-whale");
     }
 
     function tracePair(a, b) {
@@ -212,10 +220,22 @@
       result.dataset.second = b;
       result.dataset.ancestor = ancestor;
       get("kin-ancestor").textContent = node.name;
-      get("kin-explanation").textContent = ancestor === "life"
-        ? "These species meet at the broadest group in this atlas. Its three teaching branches simplify early evolution, including the archaeal origin of the eukaryotic host."
+      let explanation = ancestor === "life"
+        ? "These paths meet at Cellular life, the broadest group shown here."
         : "This is the closest shared group shown for these two species. Some intermediate lineages are omitted.";
+      if (["life", "archaea", "asgard"].includes(ancestor) && (left.includes("eukaryotes") || right.includes("eukaryotes"))) {
+        explanation += " The eukaryote path traces its host lineage to an archaeal ancestor. Mitochondria have a separate bacterial ancestry.";
+      }
+      get("kin-explanation").textContent = explanation;
       legend(result, [a, b]);
+      get("kin-paths").open = false;
+      const pathItems = [left, right].map(lineage => {
+        const item = document.createElement("li");
+        const branch = lineage.slice(lineage.indexOf(ancestor));
+        item.textContent = branch.map(id => byId.get(id).name).join(" → ");
+        return item;
+      });
+      get("kin-path-list").replaceChildren(...pathItems);
       result.hidden = false;
       share.textContent = "Copy comparison link";
       get("kin-sharing").hidden = false;
@@ -243,9 +263,10 @@
       if (params.get("challenge") === "whale") { showQuiz(); return; }
       if (params.has("compare")) {
         const a = params.get("compare"), b = params.get("with");
+        if (a === "1" && !params.has("with")) { showStarterPair(true); return; }
         if (paths.has(a) && paths.has(b) && a !== b) { showPair(a, b); return; }
         showPair();
-        if (a !== "1" || b) {
+        if (a !== "edit" || params.has("with")) {
           navigate("pair", null, null, true);
           error.textContent = "Choose two different species from the atlas.";
           error.hidden = false;
@@ -264,8 +285,8 @@
     get("kin-mode-quiz").addEventListener("click", () => { navigate("quiz"); showQuiz(true); });
     get("kin-mode-compare").addEventListener("click", () => {
       if (active === "pair") { first.focus(); return; }
-      navigate("pair");
-      showPair(undefined, undefined, true);
+      showStarterPair(false);
+      get("kin-ancestor").focus();
     });
     host.addEventListener("keydown", event => {
       if (event.key === "Escape" && event.target.tagName !== "INPUT") {
@@ -281,7 +302,7 @@
       clearError();
       if (!result.hidden) {
         clearResult();
-        navigate("pair", null, null, true);
+        navigate("pair");
       }
     });
     get("kin-form").addEventListener("submit", event => {
@@ -290,7 +311,8 @@
       const a = names.get(normalize(first.value)), b = names.get(normalize(second.value));
       if (!a || !b) { setError("Choose an atlas species by its common or scientific name.", a ? second : first); return; }
       if (a === b) { setError("Choose two different species to compare.", second); return; }
-      navigate("pair", a, b);
+      const editing = new URLSearchParams(window.location.search).get("compare") === "edit";
+      navigate("pair", a, b, editing);
       clearShareStatus();
       tracePair(a, b);
       get("kin-ancestor").focus();

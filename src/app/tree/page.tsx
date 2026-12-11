@@ -30,7 +30,7 @@ export default function TreePage() {
         <h2 id="atlas-title" className="text-xl font-bold text-white">Explore the tree in 3D</h2>
         <p className="mt-2 max-w-2xl text-slate-300">
           Trace shared ancestry across bacteria, archaea, and eukaryotes.
-          The 3D atlas features 65 species and 50 broader groups.
+            The 3D atlas features 65 species and 55 broader groups.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link href="/tree/atlas" prefetch={false} className="inline-block rounded-full bg-signal px-5 py-2.5 font-semibold text-abyss-950 hover:bg-signal-400">
@@ -39,6 +39,9 @@ export default function TreePage() {
           <Link href="/tree/atlas?challenge=whale" prefetch={false} className="link-glow">
             Try the whale challenge
           </Link>
+            <Link href="/tree/atlas?compare=1" prefetch={false} className="link-glow">
+              Compare a human and a blue whale
+            </Link>
         </div>
       </section>
 
