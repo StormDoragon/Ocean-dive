@@ -1,0 +1,29 @@
+name: Verify atlas kinship in Chrome
+on:
+  push:
+    branches: [qa/kinship-preview, qa/kinship-production]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Play the challenge and check species comparisons
+        shell: bash
+        run: |
+          set -eu
+          test_dir="$RUNNER_TEMP/kinship-browser"
+          mkdir -p "$test_dir"
+          cp scripts/test/kinship-browser.cjs "$test_dir/"
+          cd "$test_dir"
+          npm install --no-audit --no-fund --no-save --ignore-scripts puppeteer-core@24.15.0
+          export CHROME_PATH="$(command -v google-chrome)"
+          if [[ "$GITHUB_REF_NAME" == "qa/kinship-production" ]]; then
+            node kinship-browser.cjs
+          else
+            node kinship-browser.cjs --fixture "$GITHUB_WORKSPACE"
+          fi
