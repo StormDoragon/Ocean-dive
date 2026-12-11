@@ -12,7 +12,7 @@ export function GET() {
     url,
     applicationCategory: "EducationalApplication",
     operatingSystem: "Any",
-    description: "An interactive atlas of cellular life with 65 species and 50 broader groups.",
+    description: "An interactive atlas of cellular life with 65 species and 55 broader groups.",
     isPartOf: { "@type": "WebSite", name: "The Nucleon", url: canonicalUrl("/") },
   });
   const document = `<!doctype html>
@@ -34,6 +34,7 @@ export function GET() {
   <script defer src="/tree-atlas/life-data.js"></script>
   <script defer src="/tree-atlas/tree-scene.js"></script>
   <script defer src="/tree-atlas/kinship.js"></script>
+  <script defer src="/tree-atlas/photos.js"></script>
   <script defer src="/tree-atlas/atlas.js"></script>
 </head>
 <body>

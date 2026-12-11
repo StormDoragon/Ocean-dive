@@ -42,17 +42,27 @@ for (let offset = 0; offset < urls.length; offset += batchSize) {
     if (url.pathname === "/tree") {
       assert.ok(html.includes('href="/tree/atlas"'), "Catalog links to the 3D atlas");
       assert.ok(html.includes('href="/tree/atlas?challenge=whale"'), "Catalog links to the whale challenge");
+      assert.ok(html.includes('href="/tree/atlas?compare=1"'), "Catalog links to a populated comparison");
     }
     if (url.pathname === "/tree/atlas") {
       assert.ok(html.includes('href="/tree"'), "3D atlas links back to the catalog");
       assert.ok(html.includes('<canvas id="tree"'), "3D atlas canvas is present");
       const assets = [...html.matchAll(/(?:href|src)="(\/tree-atlas\/[^"]+)"/g)].map((match) => match[1]);
-      assert.deepEqual(assets, ["/tree-atlas/atlas.css", "/tree-atlas/kinship.css", "/tree-atlas/life-data.js", "/tree-atlas/tree-scene.js", "/tree-atlas/kinship.js", "/tree-atlas/atlas.js"]);
+      assert.deepEqual(assets, ["/tree-atlas/atlas.css", "/tree-atlas/kinship.css", "/tree-atlas/life-data.js", "/tree-atlas/tree-scene.js", "/tree-atlas/kinship.js", "/tree-atlas/photos.js", "/tree-atlas/atlas.js"]);
       for (const path of assets) {
         const asset = await request(path);
         checkResponse(asset, path);
         assert.match(asset.headers.get("content-type") ?? "", path.endsWith(".css") ? /text\/css/ : /javascript/);
         await asset.body?.cancel();
+      }
+      for (const name of ["octopus", "oak", "button-mushroom"]) {
+        const path = `/tree-atlas/photos/${name}.webp`;
+        const photo = await request(path);
+        checkResponse(photo, path);
+        assert.match(photo.headers.get("content-type") ?? "", /image\/webp/);
+        const bytes = Buffer.from(await photo.arrayBuffer());
+        assert.equal(bytes.toString("ascii", 0, 4), "RIFF", path);
+        assert.equal(bytes.toString("ascii", 8, 12), "WEBP", path);
       }
     }
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];

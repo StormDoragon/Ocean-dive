@@ -1,0 +1,30 @@
+name: Atlas browser checks
+
+on:
+  pull_request:
+    paths:
+      - "public/tree-atlas/**"
+      - "src/app/tree/**"
+      - "scripts/test/atlas-browser.cjs"
+      - ".github/workflows/atlas-browser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  atlas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check atlas interactions in Chrome
+        shell: bash
+        run: |
+          set -eu
+          npm install --prefix "$RUNNER_TEMP/atlas-browser" --no-audit --no-fund --no-save --ignore-scripts puppeteer-core@24.15.0
+          export NODE_PATH="$RUNNER_TEMP/atlas-browser/node_modules"
+          export CHROME_PATH="$(command -v google-chrome)"
+          node scripts/test/atlas-browser.cjs --fixture "$GITHUB_WORKSPACE"

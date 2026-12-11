@@ -8,7 +8,7 @@
     eukaryotes: [188, 163, 244],
     life: [199, 224, 208]
   };
-  const sectors = { bacteria: [-1.48, -0.35], archaea: [-0.35, 0.34], eukaryotes: [0.34, 1.50] };
+  const browseGroups = new Set(['bacteria', 'archaea', 'eukaryotes']);
   const routeColors = [[117,224,229], [255,188,114], [195,169,255]];
   const sharedColor = [241,241,201];
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
@@ -30,7 +30,7 @@
 
   window.createLifeScene = function createLifeScene(canvas, rawNodes, hooks = {}) {
     const ctx = canvas.getContext('2d');
-    const byId = new Map(rawNodes.map(n => [n.id, { ...n, children: [], tips: [], height: 0 }]));
+    const byId = new Map(rawNodes.map(n => [n.id, { ...n, children: [], height: 0 }]));
     const root = byId.get('life');
     for (const n of byId.values()) if (n.parent) byId.get(n.parent)?.children.push(n);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,81 +61,40 @@
     }
     measure(root);
 
-    function edge(start, end, owner, widthUnits, strength, fine, phase) {
-      // The handles preserve the parent stem's bearing at each fork.
+    function branch(start, end, phase = 0.5) {
       const dx = end.x - start.x, dy = end.y - start.y, dz = end.z - start.z;
-      const drift = (phase - 0.5) * (Math.abs(dx) + Math.abs(dy)) * (fine ? 0.16 : 0.26);
-      const c1 = keep(point(start.x + dx * 0.23 + drift, start.y + dy * 0.40, start.z + dz * 0.22));
-      const c2 = keep(point(start.x + dx * 0.67, start.y + dy * 0.76 + Math.abs(dx) * (fine ? 0.035 : 0.095), start.z + dz * 0.79));
-      edges.push({ start, end, c1, c2, owner, widthUnits, strength, fine });
+      const drift = (phase - 0.5) * (Math.abs(dx) + Math.abs(dy)) * 0.13;
+      const c1 = point(start.x + dx * 0.23 + drift, start.y + dy * 0.40, start.z + dz * 0.22);
+      const c2 = point(start.x + dx * 0.67, start.y + dy * 0.76, start.z + dz * 0.79);
+      return { start, end, c1, c2 };
     }
-    function growTuft(node) {
-      const rnd = seedFor(node.id + '/crown');
-      const span = node.endAngle - node.startAngle;
-      const levels = clamp(Math.round(4.1 + Math.log2(1 + span * 16)), 4, 7);
-      const reach = 0.24 + 0.13 * rnd();
-      const opening = clamp(0.39 + span * 1.65, 0.42, 0.78);
-      const shrink = 0.71;
-      const firstLength = reach * (1 - shrink) / (1 - Math.pow(shrink, levels));
-      function fork(p, bearing, elevation, length, level, opacity) {
-        const drift = (rnd() - 0.5) * opening * 0.46;
-        const twist = rnd() < 0.5 ? -1 : 1;
-        const leader = rnd() < 0.5 ? -1 : 1;
-        for (const side of [-1, 1]) {
-          const leading = side === leader;
-          const spread = opening * (leading ? 0.46 + rnd() * 0.48 : 0.96 + rnd() * 0.63);
-          const direction = mix(bearing, node.angle, 0.13) + side * spread + drift;
-          const nextElevation = clamp(elevation * 0.50 + side * twist * (0.14 + rnd() * 0.60), -0.94, 0.94);
-          const step = length * (leading ? 1.00 + rnd() * 0.14 : 0.79 + rnd() * 0.21);
-          const flat = Math.cos(nextElevation) * step;
-          const next = keep(point(p.x + Math.sin(direction) * flat, p.y + Math.cos(direction) * flat, p.z + Math.sin(nextElevation) * step));
-          const bright = clamp(opacity * (0.88 + rnd() * 0.25), 0.55, 1.05);
-          const remaining = (levels - level + 1) / levels;
-          edge(p, next, node, 0.69 + remaining * 0.72, bright, true, rnd());
-          if (level === levels) node.tips.push(next);
-          else fork(next, direction, nextElevation, length * (shrink + (rnd() - 0.46) * 0.12), level + 1, bright);
-        }
-      }
-      // Organic depth and unequal sister twigs keep terminal crowns distinct.
-      // The crown remains one pickable organism across all of its fine tips.
-      fork(node.pos, node.angle + (rnd() - 0.5) * 0.2, (rnd() - 0.5) * 0.56, firstLength, 1, 0.97);
-    }
-    function layOut(node, parent, a0, a1, domain, depth) {
+
+    function layOut(node, parent, a0, a1, depth) {
       const rnd = seedFor(node.id);
-      const isDomain = parent === root;
-      const theta = mix(a0, a1, isDomain ? 0.51 : 0.43 + rnd() * 0.14);
-      const targetRadius = 0.53 + 0.19 * rnd() + 0.063 * Math.cos(theta * 3 - 0.4);
-      let r = isDomain ? 0.20 + rnd() * 0.04 : parent.radius + (targetRadius - parent.radius) / (1 + node.height * 0.83);
-      if (!node.children.length) r = Math.max(parent.radius + 0.045, targetRadius);
-      const swing = Math.sin(theta * 3.2 + 0.3) * 0.095;
-      const dz = (rnd() - 0.5) * (isDomain ? 0.26 : 0.35) * Math.min(1, 0.42 + (r - parent.radius) * 3);
-      const z = clamp(parent.pos.z * 0.76 + dz + swing * r, -0.36, 0.36);
-      Object.assign(node, { startAngle: a0, endAngle: a1, angle: theta, radius: r, domain, depth, pos: keep(polar(theta, r, z)) });
+      const theta = (a0 + a1) / 2;
+      const domain = browseGroups.has(node.id) ? node.id : parent.domain;
+      const target = 0.94 + 0.08 * rnd();
+      const radius = parent === root ? 0.15 : parent.radius + (target - parent.radius) / (node.height + 1);
+      const z = clamp(parent.pos.z * 0.72 + 0.08 * Math.sin(theta * 3) + (rnd() - 0.5) * 0.11, -0.26, 0.26);
+      Object.assign(node, { radius, domain, depth, pos: keep(polar(theta, radius, z)) });
       named.push(node);
-      edge(parent.pos, node.pos, node, isDomain ? 3.15 : 0.95 + 0.42 * Math.sqrt(node.leafCount), 1, false, rnd());
-      if (isDomain) {
-        node.captionAnchor = keep(polar(theta, 0.87 + 0.03 * Math.cos(theta), z));
-        haveLabels.push(node);
-      }
-      if (!node.children.length) { growTuft(node); return; }
-      const weights = node.children.map(n => Math.pow(n.leafCount, 0.89));
-      const sum = weights.reduce((a, b) => a + b, 0);
+      const e = branch(parent.pos, node.pos, rnd());
+      points.push(e.c1, e.c2);
+      edges.push({ ...e, owner: node, weight: 1 + 0.37 * Math.sqrt(node.leafCount) });
+      if (browseGroups.has(node.id) || node.id === 'asgard') haveLabels.push(node);
+      placeChildren(node, a0, a1, depth + 1);
+    }
+    function placeChildren(node, a0, a1, depth) {
       let cursor = a0;
-      node.children.forEach((child, i) => {
-        const next = i === weights.length - 1 ? a1 : cursor + (a1 - a0) * weights[i] / sum;
-        layOut(child, node, cursor, next, domain, depth + 1);
+      for (const child of node.children) {
+        const next = cursor + (a1 - a0) * child.leafCount / node.leafCount;
+        layOut(child, node, cursor, next, depth);
         cursor = next;
-      });
+      }
     }
     Object.assign(root, { pos: keep(point(0, 0, 0)), radius: 0, domain: 'life', depth: 0 });
     named.push(root);
-    root.children.forEach((node, i) => {
-      const domain = sectors[node.id] ? node.id : Object.keys(sectors)[i % 3];
-      layOut(node, root, ...sectors[domain], domain, 1);
-    });
-    const foot = keep(point(-0.01, -0.115, 0.012));
-    edge(foot, root.pos, root, 3.8, 1, false, 0.5);
-    const stemByChild = new Map(edges.filter(e => !e.fine).map(e => [e.owner.id,e]));
+    placeChildren(root, -1.54, 1.54, 1);
     const highlights = new Set(['human', 'octopus', 'oak', 'button-mushroom', 'blue-whale', 'square-archaeon']);
     const annotated = named.slice().sort((a, b) => Number(highlights.has(b.id)) - Number(highlights.has(a.id)) || a.depth - b.depth);
     let timeSeed = seedFor('background stars');
@@ -209,8 +168,6 @@
         const q = project(point(Math.cos(a) * r, floor, Math.sin(a) * r));
         ctx.strokeStyle = 'rgba(133,183,159,.23)'; ctx.beginPath(); ctx.moveTo(p.sx,p.sy); ctx.lineTo(q.sx,q.sy); ctx.stroke();
       }
-      const pin = project(foot);
-      ctx.fillStyle = 'rgba(183,218,191,.7)'; ctx.beginPath(); ctx.ellipse(pin.sx,pin.sy,3,1.25,0,0,Math.PI*2); ctx.fill();
       ctx.restore();
     }
     const visiblePoint = (p, margin = 6) => p.sx >= -margin && p.sx <= width + margin && p.sy >= -margin && p.sy <= height + margin;
@@ -219,8 +176,8 @@
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
     }
-    function caption(node, major, occupied, accent) {
-      const p = major && !accent ? node.captionAnchor : node.pos;
+    function caption(node, major, occupied, accent, position = node.pos) {
+      const p = position;
       if (!visiblePoint(p, major ? 0 : -6)) return;
       const small = width < 480, fontSize = major ? (small ? 12 : 14) : (small ? 11 : 12);
       ctx.font = (major ? '600 ' : '450 ') + fontSize + 'px system-ui, sans-serif';
@@ -235,7 +192,7 @@
         [p.sx + (side < 0 ? lift : -w - lift), p.sy - h / 2],
         [p.sx - w / 2, p.sy + lift]
       ];
-      if (accent) {
+      if (accent && major) {
         // Sister taxa can lie within a few pixels. Give each callout a free row.
         for (let row = 1; row <= occupied.length + 1; row++) {
           for (const sign of [-1,1]) positions.push([p.sx - w / 2, p.sy + sign * row * (h + 5) - h / 2]);
@@ -247,9 +204,9 @@
         const y = clamp(rawY, 5, Math.max(5, height - h - 5)), rect = { x,y,w,h };
         if (occupied.some(r => overlaps(r, rect))) continue;
         occupied.push(rect);
-        if (major) {
-          ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(clamp(p.sx, x+4, x+w-4), clamp(p.sy, y+2, y+h-2));
-          ctx.strokeStyle = rgba(color, 0.49); ctx.lineWidth = 0.85; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(clamp(p.sx, x+4, x+w-4), clamp(p.sy, y+2, y+h-2));
+        ctx.strokeStyle = rgba(color, major ? 0.49 : 0.32); ctx.lineWidth = 0.85; ctx.stroke();
+        if (major || accent) {
           ctx.beginPath(); ctx.arc(p.sx,p.sy,1.65,0,Math.PI*2); ctx.fillStyle = rgba(color,0.87); ctx.fill();
         }
         roundedBox(x,y,w,h,major ? 5 : 3); ctx.fillStyle = major ? 'rgba(12,23,23,.92)' : 'rgba(11,20,21,.85)'; ctx.fill();
@@ -263,6 +220,10 @@
         labelHits.push({ ...rect, id: node.id }); return true;
       }
       return false;
+    }
+    function trace(e) {
+      ctx.moveTo(e.start.sx, e.start.sy);
+      ctx.bezierCurveTo(e.c1.sx,e.c1.sy,e.c2.sx,e.c2.sy,e.end.sx,e.end.sy);
     }
     function draw() {
       ctx.clearRect(0, 0, width, height);
@@ -278,130 +239,103 @@
         p.d = q.d; p.f = q.f;
         return p;
       }
-      points.forEach(project);
-      drawFloor(project);
-      const visibleDomain = comparison ? null : domainFilter;
-      if (comparison) { ctx.save(); ctx.globalAlpha = 0.2; }
-      latestHits = []; labelHits = [];
-      for (const e of edges) e.depth = (e.start.d + e.end.d) / 2;
-      edges.sort((a,b) => a.depth - b.depth);
-      const lineScale = clamp(Math.pow(baseScale / 400, 0.53) * Math.pow(camera.zoom, 0.40), 0.72, 2.35);
+      latestHits = [];
+      labelHits = [];
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      const selectedNode = byId.get(selected), activePath = new Set();
-      if (selectedNode && selected !== 'life') {
-        let node = selectedNode;
-        while (node) { activePath.add(node.id); node = byId.get(node.parent); }
-      }
-      // Paint tiny twigs in depth layers with shared strokes. Batching keeps
-      // the same geometry responsive without issuing a draw call per twig.
-      const groups = new Map();
-      let depthBand = -Infinity;
-      const trace = e => {
-        ctx.moveTo(e.start.sx, e.start.sy);
-        ctx.bezierCurveTo(e.c1.sx,e.c1.sy,e.c2.sx,e.c2.sy,e.end.sx,e.end.sy);
-      };
-      const flush = () => {
-        for (const group of groups.values()) {
-          ctx.strokeStyle=group.color; ctx.lineWidth=group.weight;
-          ctx.beginPath(); group.edges.forEach(trace); ctx.stroke();
-        }
-        groups.clear();
-      };
-      for (const e of edges) {
-        if (!visiblePoint(e.start, 120) && !visiblePoint(e.end, 120)) continue;
-        const n=e.owner, dim=visibleDomain && n.domain!==visibleDomain && n!==root;
-        if (dim && e.fine) continue;
-        const band=Math.floor(e.depth * 11);
-        if (band !== depthBand) { flush(); depthBand = band; }
-        const path=!e.fine && selected!=='life' && activePath.has(n.id);
-        const depthLight=clamp(0.79+e.depth*0.81,0.34,1);
-        const bright=e.strength*depthLight*(e.fine ? 0.76 : 0.98);
-        const isLit=path || (n.id===hovered && n!==root);
-        const color=speciesColors[n.domain],alpha=dim ? 0.075 : isLit ? 1 : clamp(bright,0.20,1);
-        const weight=Math.max(0.42,e.widthUnits*lineScale*(isLit ? 1.32 : 1)*(0.90+0.1*e.end.f));
-        if (e.fine) {
-          const alphaStep=Math.round(alpha*12),weightStep=Math.max(1,Math.round(weight*5));
-          const groupKey=n.domain+'/'+alphaStep+'/'+weightStep;
-          let group=groups.get(groupKey);
-          if (!group) { group={color:rgba(color,alphaStep/12),weight:weightStep/5,edges:[]}; groups.set(groupKey,group); }
-          group.edges.push(e);
-        } else {
-          ctx.strokeStyle=rgba(color,alpha); ctx.lineWidth=weight;
-          ctx.beginPath(); trace(e); ctx.stroke();
-        }
-      }
-      flush();
-      const clearNodes = named.filter(n => !visibleDomain || n.domain === visibleDomain || n === root).sort((a,b) => a.pos.d - b.pos.d);
-      for (const n of clearNodes) {
-        const color = speciesColors[n.domain], p = n.pos, sprite = glowSprite(n.domain);
-        const emphasized = (n.id === selected && n !== root) || n.id === hovered;
-        const tips = n.tips;
-        if (tips.length) {
-          ctx.fillStyle = rgba(color, 0.73);
-          ctx.beginPath();
-          const r = clamp(0.73 * lineScale, 0.58, 1.25);
-          for (let i = 0; i < tips.length; i++) {
-            const t = tips[i];
-            if (!visiblePoint(t)) continue;
-            if (i % 7 === 0) {
-              const size = 5.5 * lineScale;
-              ctx.drawImage(sprite,t.sx-size/2,t.sy-size/2,size,size);
-            }
-            ctx.moveTo(t.sx+r,t.sy); ctx.arc(t.sx,t.sy,r,0,Math.PI*2);
-            latestHits.push({ x:t.sx, y:t.sy, d:t.d, id:n.id, tip:true });
-          }
-          ctx.fill();
-        }
-        if (!visiblePoint(p)) continue;
-        const radius = clamp((n === root ? 4.0 : n.depth === 1 ? 3.05 : n.children.length ? 1.95 : 1.48) * lineScale,1.2,6.5);
-        const glowSize = radius * (emphasized ? 8 : 6.3);
-        ctx.drawImage(sprite,p.sx-glowSize/2,p.sy-glowSize/2,glowSize,glowSize);
-        ctx.beginPath(); ctx.arc(p.sx,p.sy,radius,0,Math.PI*2);
-        ctx.fillStyle = rgba(color,1); ctx.fill();
-        if (emphasized || n === root || n.depth === 1) {
-          ctx.beginPath(); ctx.arc(p.sx,p.sy,radius+(emphasized ? 5 : 2.7),0,Math.PI*2);
-          ctx.strokeStyle = rgba(color,emphasized ? 0.92 : 0.49); ctx.lineWidth=0.9; ctx.stroke();
-        }
-        latestHits.push({ x:p.sx, y:p.sy, d:p.d, id:n.id, tip:false });
-      }
       if (comparison) {
-        ctx.restore();
-        for (const [edge, mask] of comparison.stems) {
-          const color = mask === 1 ? routeColors[0] : mask === 2 ? routeColors[1] : mask === 4 ? routeColors[2] : sharedColor;
-          ctx.beginPath(); trace(edge);
-          ctx.strokeStyle = 'rgba(7,21,20,.96)'; ctx.lineWidth = 5.4; ctx.stroke();
-          ctx.strokeStyle = rgba(color,1); ctx.lineWidth = 2.8; ctx.stroke();
-        }
-        for (const {node, color, joint} of comparison.markers) {
-          const p = node.pos;
-          if (!visiblePoint(p)) continue;
-          ctx.beginPath(); ctx.arc(p.sx,p.sy,joint ? 6 : 4.7,0,Math.PI*2);
-          ctx.fillStyle = joint ? '#0b1815' : rgba(color,1); ctx.fill();
-          ctx.strokeStyle = joint ? rgba(color,1) : '#0b1815'; ctx.lineWidth = 2; ctx.stroke();
-          if (joint) {
-            ctx.beginPath(); ctx.arc(p.sx,p.sy,2,0,Math.PI*2); ctx.fillStyle=rgba(color,1); ctx.fill();
-          }
-        }
-        if (labels) {
-          const occupied = [];
-          for (const {node,color} of comparison.markers) caption(node,true,occupied,color);
-        }
-      } else if (labels) {
-        const occupied = [];
-        haveLabels.forEach(n => { if (!domainFilter || n.domain === domainFilter) caption(n,true,occupied); });
-        if (selectedNode && selectedNode !== root && selectedNode.depth > 1) caption(selectedNode,false,occupied);
-        const small = width < 560;
-        const cap = camera.zoom > 1.4 ? Math.floor(Math.min(22,width*height/15000)) : (small ? 0 : 3);
-        let count = 0;
-        for (const n of annotated) {
-          if (count >= cap) break;
-          if (n === root || n.depth < 2 || n === selectedNode || (domainFilter && n.domain !== domainFilter)) continue;
-          if (camera.zoom < 1.40 && !highlights.has(n.id)) continue;
-          if (caption(n,false,occupied)) count++;
-        }
+        drawComparison(project);
+      } else {
+        points.forEach(project);
+        drawFloor(project);
+        drawTree();
       }
       const percent = Math.round(camera.zoom * 100);
       if (percent !== lastZoom) { lastZoom=percent; hooks.onZoom?.(percent); }
+    }
+    function drawTree() {
+      for (const edge of edges) edge.depth = (edge.start.d + edge.end.d) / 2;
+      edges.sort((a,b) => a.depth - b.depth);
+      const lineScale = clamp(Math.pow(baseScale / 400, 0.44) * Math.pow(camera.zoom, 0.23), 0.72, 1.65);
+      const activePath = new Set();
+      const selectedNode = byId.get(selected);
+      if (selectedNode !== root) {
+        for (let node = selectedNode; node; node = byId.get(node.parent)) activePath.add(node.id);
+      }
+      for (const edge of edges) {
+        const n = edge.owner;
+        if (!visiblePoint(edge.start, 100) && !visiblePoint(edge.end, 100)
+          && (Math.max(edge.start.sx,edge.end.sx) < 0 || Math.min(edge.start.sx,edge.end.sx) > width
+           || Math.max(edge.start.sy,edge.end.sy) < 0 || Math.min(edge.start.sy,edge.end.sy) > height)) continue;
+        const emphasized = activePath.has(n.id) || n.id === hovered;
+        const dim = domainFilter && n.domain !== domainFilter && !emphasized;
+        const opacity = dim ? 0.11 : emphasized ? 1 : clamp(0.76 + edge.depth * 0.42, 0.5, 0.95);
+        ctx.strokeStyle = rgba(speciesColors[n.domain], opacity);
+        ctx.lineWidth = edge.weight * lineScale * (emphasized ? 1.22 : 1);
+        ctx.beginPath(); trace(edge); ctx.stroke();
+      }
+      const clearNodes = named.filter(n => !domainFilter || n.domain === domainFilter || activePath.has(n.id) || n === root).sort((a,b) => a.pos.d - b.pos.d);
+      for (const n of clearNodes) {
+        const color = speciesColors[n.domain], p = n.pos;
+        if (!visiblePoint(p)) continue;
+        const emphasized = (n.id === selected && n !== root) || n.id === hovered;
+        const major = n === root || browseGroups.has(n.id);
+        const radius = clamp((major ? 3.4 : n.children.length ? 2.0 : 2.65) * lineScale, 1.6, 5);
+        if (major || emphasized) {
+          const glowSize = radius * 6;
+          ctx.drawImage(glowSprite(n.domain),p.sx-glowSize/2,p.sy-glowSize/2,glowSize,glowSize);
+        }
+        ctx.beginPath(); ctx.arc(p.sx,p.sy,radius,0,Math.PI*2);
+        ctx.fillStyle = rgba(color,1); ctx.fill();
+        if (major || emphasized) {
+          ctx.beginPath(); ctx.arc(p.sx,p.sy,radius+(emphasized ? 4 : 2.1),0,Math.PI*2);
+          ctx.strokeStyle = rgba(color,emphasized ? 0.92 : 0.49); ctx.lineWidth=0.9; ctx.stroke();
+        }
+        latestHits.push({ x:p.sx, y:p.sy, d:p.d, id:n.id });
+      }
+      if (!labels) return;
+      const occupied = [], drawn = new Set();
+      function label(n, major) {
+        if (!n || drawn.has(n.id) || !caption(n, major, occupied, major ? speciesColors[n.domain] : undefined)) return false;
+        drawn.add(n.id); return true;
+      }
+      if (selectedNode !== root) label(selectedNode, true);
+      if (hovered) label(byId.get(hovered), true);
+      for (const n of haveLabels) if (!domainFilter || n.domain === domainFilter || activePath.has(n.id)) label(n,true);
+      const close = camera.zoom > 1.4;
+      const cap = close ? clamp(Math.floor(width * height / 45000), 3, 10) : width < 560 ? 3 : 6;
+      for (const n of annotated) {
+        if (drawn.size >= cap) break;
+        if (n === root || browseGroups.has(n.id) || (domainFilter && n.domain !== domainFilter)) continue;
+        if (!close && !highlights.has(n.id)) continue;
+        label(n,false);
+      }
+    }
+
+    function drawComparison(project) {
+      for (const p of comparison.geometry) project(p);
+      for (const edge of comparison.stems) {
+        ctx.beginPath(); trace(edge);
+        ctx.strokeStyle = rgba(edge.color, edge.context ? 0.65 : 1);
+        ctx.lineWidth = edge.context ? 1.8 : 3;
+        ctx.stroke();
+      }
+      for (const m of comparison.markers) {
+        const p = m.pos;
+        if (!visiblePoint(p)) continue;
+        const r = m.joint ? 6 : m.terminal ? 5 : 3.3;
+        ctx.beginPath(); ctx.arc(p.sx,p.sy,r,0,2*Math.PI);
+        ctx.fillStyle = m.joint ? '#14231a' : rgba(m.color,1); ctx.fill();
+        ctx.strokeStyle = m.joint ? rgba(m.color,1) : '#13251a'; ctx.lineWidth = 1.8; ctx.stroke();
+        if (m.joint) { ctx.beginPath(); ctx.arc(p.sx,p.sy,2,0,Math.PI*2); ctx.fillStyle=rgba(m.color,1); ctx.fill(); }
+        latestHits.push({ x:p.sx, y:p.sy, d:p.d, id:m.node.id });
+      }
+      if (!labels) return;
+      const occupied = [];
+      const cap = Math.max(comparison.required, clamp(Math.floor(width * height / 9000),4,13));
+      for (const m of comparison.markers) {
+        if (occupied.length >= cap) break;
+        caption(m.node, m.terminal || m.joint, occupied, m.color, m.pos);
+      }
     }
     function schedule() {
       if (!frame && !destroyed) frame = requestAnimationFrame(tick);
@@ -450,9 +384,9 @@
       let result=null, nearest=Infinity;
       for (const h of latestHits) {
         const dx=h.x-x, dy=h.y-y, distance=dx*dx+dy*dy;
-        const radius=h.tip ? logicalPickRadius*0.78 : logicalPickRadius;
+        const radius=logicalPickRadius;
         if (distance>radius*radius) continue;
-        const score=distance+(h.tip?6:0)-h.d*3;
+        const score=distance-h.d*3;
         if (score<nearest) { nearest=score; result=h.id; }
       }
       return result;
@@ -464,9 +398,14 @@
       }
       const group = [], stack = [node];
       while (stack.length) {
-        const n=stack.pop(); group.push(n.pos,...n.tips); stack.push(...n.children);
+        const n = stack.pop();
+        if (domainFilter && n.domain !== domainFilter) continue;
+        group.push(n.pos);
+        stack.push(...n.children);
       }
-      fitPoints(group,1.06,node.depth===1?2.6:3.8,0.73,0.73);
+      // Keep the branch leading to an individual specimen visible as well.
+      if (node.parent) group.push(byId.get(node.parent).pos);
+      fitPoints(group, 1.0, browseGroups.has(node.id) ? 2.4 : 3.1, 0.74, 0.71);
       schedule();
     }
     function fitPoints(group,minZoom,maxZoom,widthRatio,heightRatio) {
@@ -483,7 +422,8 @@
       goal.zoom=clamp(fit,minZoom,maxZoom);
     }
     function fitComparison() {
-      fitPoints(comparison.geometry,0.55,6,0.69,0.66);
+      // The diagram reserves space for callouts around both terminal tips.
+      fitPoints(comparison.geometry,0.22,2, width < 520 ? 0.65 : 0.73, height < 210 ? 0.52 : 0.66);
     }
     function clearComparison(restoreView) {
       if (!comparison) return;
@@ -511,18 +451,56 @@
       if (splitNodes.includes(ancestor)) joints.add(ancestor);
       splitNodes.forEach(n=>joints.add(n));
       const firstSplit=splitNodes.reduce((a,b)=>a.depth <= b.depth ? a : b);
-      const stems=new Map(), geometry=[firstSplit.pos];
-      const markers=routes.map((path,i)=>({node:path[path.length-1],color:routeColors[i],joint:false}));
-      for (const node of joints) markers.push({node,color:sharedColor,joint:true});
+      // Lay out the minimal connected subtree plus two actual upstream
+      // ancestors. This keeps close relatives readable at the same scale as
+      // distant pairs, while retaining every displayed parent-child edge.
+      const commonPath = routes[0];
+      const start = commonPath[Math.max(0, commonPath.indexOf(firstSplit) - 2)];
+      const entries = new Map(), terminals = routes.map(path => path.at(-1));
       for (const [i,path] of routes.entries()) {
-        for (const node of path.slice(path.indexOf(firstSplit)+1)) {
-          const edge=stemByChild.get(node.id);
-          if (!stems.has(edge)) geometry.push(edge.c1,edge.c2,edge.end);
-          stems.set(edge,(stems.get(edge) || 0) | (1 << i));
+        for (const node of path.slice(path.indexOf(start))) {
+          if (!entries.has(node.id)) entries.set(node.id, { node, leaves: [], mask: 0 });
+          const e = entries.get(node.id);
+          e.leaves.push(i); e.mask |= 1 << i;
         }
       }
-      const previousView=comparison ? comparison.previousView : {...goal};
-      comparison={stems,geometry,markers,previousView};
+      // Give sister tips adjacent slots even if visitors entered them in a
+      // different order. Their route colors still follow the input order.
+      const slots = new Map();
+      function setSlots(node) {
+        if (terminals.includes(node)) { slots.set(node.id, slots.size); return; }
+        for (const child of node.children) if (entries.has(child.id)) setSlots(child);
+      }
+      setSlots(start);
+      const levels = Math.max(...terminals.map(n => n.depth)) - start.depth;
+      const geometry = [], markers = [], stems = [];
+      const routeColor = mask => mask === 1 ? routeColors[0] : mask === 2 ? routeColors[1] : mask === 4 ? routeColors[2] : sharedColor;
+      for (const e of entries.values()) {
+        const { node, leaves, mask } = e;
+        const ranks = leaves.map(i => slots.get(terminals[i].id));
+        const fraction = (Math.min(...ranks) + Math.max(...ranks)) / (2 * (terminals.length - 1));
+        const terminal = terminals.includes(node), joint = joints.has(node);
+        const progress = terminal ? 1 : (node.depth - start.depth) / levels;
+        e.pos = point((fraction - 0.5) * 1.34, progress * 0.98, (fraction - 0.5) * 0.13 + 0.07 * Math.sin(progress * Math.PI));
+        geometry.push(e.pos);
+        markers.push({node, pos:e.pos, color:routeColor(mask), terminal, joint});
+      }
+      for (const e of entries.values()) {
+        if (e.node === start) continue;
+        const edge = branch(entries.get(e.node.parent).pos, e.pos);
+        stems.push({ ...edge, color:routeColor(e.mask), context:e.node.depth <= firstSplit.depth });
+        geometry.push(edge.c1, edge.c2);
+      }
+      function priority(m) {
+        if (m.joint) return 0;
+        if (m.terminal) return 1;
+        if (m.node.id === firstSplit.parent) return 2;
+        if (m.node === start) return 4;
+        return 3;
+      }
+      markers.sort((a,b) => priority(a) - priority(b));
+      const previousView = comparison ? comparison.previousView : {...goal};
+      comparison = {stems, geometry, markers, required: terminals.length + joints.size, previousView};
       setRotate(false); setHover(null);
       goal.yaw-=Math.atan2(Math.sin(goal.yaw),Math.cos(goal.yaw));
       goal.pitch=homePitch;
@@ -539,7 +517,7 @@
     }
     function setDomain(id) {
       clearComparison(true);
-      domainFilter=sectors[id] ? id : null;
+      domainFilter=browseGroups.has(id) ? id : null;
       selected=domainFilter || 'life'; setHover(null); setRotate(false);
       frameNode(byId.get(selected)); schedule();
     }
