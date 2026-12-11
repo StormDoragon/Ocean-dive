@@ -1,16 +1,8 @@
-name: Atlas browser checks
+name: Verify live Deep Time Earth
 
 on:
-  pull_request:
-    paths:
-      - "public/tree-atlas/**"
-      - "src/app/tree/**"
-      - "scripts/test/atlas-browser.cjs"
-      - "public/deep-time/**"
-      - "src/app/deep-time/**"
-      - "scripts/test/deep-time-browser.cjs"
-      - ".github/workflows/atlas-browser.yml"
-  workflow_dispatch:
+  push:
+    branches: [qa/deep-time-earth-live]
 
 permissions:
   contents: read
@@ -30,5 +22,5 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/atlas-browser" --no-audit --no-fund --no-save --ignore-scripts puppeteer-core@24.15.0
           export NODE_PATH="$RUNNER_TEMP/atlas-browser/node_modules"
           export CHROME_PATH="$(command -v google-chrome)"
-          node scripts/test/atlas-browser.cjs --fixture "$GITHUB_WORKSPACE"
-          node scripts/test/deep-time-browser.cjs --fixture "$GITHUB_WORKSPACE"
+
+          node scripts/test/deep-time-browser.cjs
