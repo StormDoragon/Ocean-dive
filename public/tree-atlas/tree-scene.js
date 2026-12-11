@@ -171,14 +171,17 @@
       ctx.restore();
     }
     const visiblePoint = (p, margin = 6) => p.sx >= -margin && p.sx <= width + margin && p.sy >= -margin && p.sy <= height + margin;
-    const overlaps = (a, b) => a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && a.y < b.y + b.h + 3 && b.y < a.y + a.h + 3;
+    const overlaps = (a, b, gapX, gapY) => a.x < b.x + b.w + gapX && b.x < a.x + a.w + gapX && a.y < b.y + b.h + gapY && b.y < a.y + a.h + gapY;
     function roundedBox(x, y, w, h, r) {
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
     }
-    function caption(node, major, occupied, accent, position = node.pos) {
+    function caption(node, major, occupied, accent, position = node.pos, specimenPath) {
       const p = position;
       if (!visiblePoint(p, major ? 0 : -6)) return;
+      // Keep neighboring knots individually inspectable. As zoom separates
+      // their projected points, the same rule naturally admits more captions.
+      if (specimenPath && !major && occupied.some(r => Math.hypot(r.anchorX - p.sx, r.anchorY - p.sy) < 132)) return;
       const small = width < 480, fontSize = major ? (small ? 12 : 14) : (small ? 11 : 12);
       ctx.font = (major ? '600 ' : '450 ') + fontSize + 'px system-ui, sans-serif';
       const label = node.name;
@@ -201,8 +204,10 @@
       const color = accent || speciesColors[node.domain];
       for (const [rawX, rawY] of positions) {
         const x = clamp(rawX, 5, Math.max(5, width - w - 5));
-        const y = clamp(rawY, 5, Math.max(5, height - h - 5)), rect = { x,y,w,h };
-        if (occupied.some(r => overlaps(r, rect))) continue;
+        const y = clamp(rawY, 5, Math.max(5, height - h - 5)), rect = { x,y,w,h, anchorX:p.sx, anchorY:p.sy };
+        if (occupied.some(r => overlaps(r, rect, specimenPath ? 20 : 4, specimenPath ? 14 : 3))) continue;
+        if (specimenPath && !major && specimenPath.some(q =>
+          q !== p && q.sx >= x-5 && q.sx <= x+w+5 && q.sy >= y-5 && q.sy <= y+h+5)) continue;
         occupied.push(rect);
         ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(clamp(p.sx, x+4, x+w-4), clamp(p.sy, y+2, y+h-2));
         ctx.strokeStyle = rgba(color, major ? 0.49 : 0.32); ctx.lineWidth = 0.85; ctx.stroke();
@@ -294,15 +299,24 @@
       }
       if (!labels) return;
       const occupied = [], drawn = new Set();
+      const ancestors = selectedNode.children.length ? null : Array.from(activePath, id => byId.get(id));
+      const specimenPath = ancestors?.map(n => n.pos);
       function label(n, major) {
-        if (!n || drawn.has(n.id) || !caption(n, major, occupied, major ? speciesColors[n.domain] : undefined)) return false;
+        if (!n || drawn.has(n.id) || !caption(n, major, occupied, major ? speciesColors[n.domain] : undefined, n.pos, specimenPath)) return false;
         drawn.add(n.id); return true;
       }
       if (selectedNode !== root) label(selectedNode, true);
       if (hovered) label(byId.get(hovered), true);
-      for (const n of haveLabels) if (!domainFilter || n.domain === domainFilter || activePath.has(n.id)) label(n,true);
       const close = camera.zoom > 1.4;
       const cap = close ? clamp(Math.floor(width * height / 45000), 3, 10) : width < 560 ? 3 : 6;
+      if (ancestors) {
+        for (const n of ancestors) {
+          if (drawn.size >= cap) break;
+          label(n, false);
+        }
+      } else {
+        for (const n of haveLabels) if (!domainFilter || n.domain === domainFilter || activePath.has(n.id)) label(n,true);
+      }
       for (const n of annotated) {
         if (drawn.size >= cap) break;
         if (n === root || browseGroups.has(n.id) || (domainFilter && n.domain !== domainFilter)) continue;

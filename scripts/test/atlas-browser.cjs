@@ -43,6 +43,12 @@ function observeTree() {
   window.atlasDrawSample={texts:[],curves:0};
   const proto=CanvasRenderingContext2D.prototype;
   const clear=proto.clearRect,fillText=proto.fillText,bezier=proto.bezierCurveTo;
+  const roundRect=proto.roundRect;
+  let captionBox;
+  proto.roundRect=function(x,y,w,h,...radii) {
+    if (this.canvas.id==="tree") captionBox={x,y,w,h};
+    return roundRect.call(this,x,y,w,h,...radii);
+  };
   proto.clearRect=function(...args) {
     if (this.canvas.id==="tree") window.atlasDrawSample={texts:[],curves:0};
     return clear.apply(this,args);
@@ -55,7 +61,7 @@ function observeTree() {
     if (this.canvas.id==="tree") {
       const box=this.measureText(text);
       window.atlasDrawSample.texts.push({
-        name:String(text),left:x-box.actualBoundingBoxLeft,right:x+box.actualBoundingBoxRight,
+        name:String(text),captionBox,left:x-box.actualBoundingBoxLeft,right:x+box.actualBoundingBoxRight,
         top:y-box.actualBoundingBoxAscent,bottom:y+box.actualBoundingBoxDescent
       });
     }
@@ -272,6 +278,56 @@ async function checkComparisons(page,url,mobile) {
   assert.equal(new URL(page.url()).searchParams.get("challenge"),"whale");
 }
 
+async function checkHumanLabels(page,mobile) {
+  await use(page,"#search-launch",mobile);
+  await page.keyboard.type("human");
+  await use(page,".search-list .result",mobile);
+  await confirmSelection(page,"human");
+  await page.waitForFunction(()=>document.querySelector("#zoom-level").textContent==="310%",options);
+  const intermediate = ["Jawed vertebrates","Bony vertebrates","Lobe-finned vertebrates","Tetrapods","Amniotes"];
+  const ancestry = await page.$$eval("#inspection .ancestry button",links=>links.map(link=>link.textContent));
+  assert.ok(intermediate.every(name=>ancestry.includes(name)),"Every intermediate group remains in the ancestry list");
+
+  let initialGroups;
+  for (const state of ["selection","zoom","orbit"]) {
+    if (state==="zoom") {
+      await use(page,"#zoom-in",mobile);
+      await page.waitForFunction(()=>parseInt(document.querySelector("#zoom-level").textContent)>310,options);
+    }
+    if (state==="orbit") {
+      await page.focus("#tree");
+      await page.keyboard.press("ArrowRight");
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    }
+    const shot=await capture(page,["Human"]);
+    const names=shot.texts.map(label=>label.name);
+    assert.ok(names.some(name=>ancestry.includes(name)),"Show a named ancestor alongside Human");
+    const cluster=names.filter(name=>intermediate.includes(name));
+    if (state==="selection") {
+      assert.ok(cluster.length<=3,"Crowded vertebrate labels at 310%: "+cluster.join(", "));
+      initialGroups=names.filter(name=>ancestry.includes(name));
+    } else if (state==="zoom" && page.viewport().width===1850) {
+      assert.ok(names.some(name=>ancestry.includes(name) && !initialGroups.includes(name)),
+        "Zooming in should reveal additional ancestral detail at the reported viewport");
+    }
+    let minimumGap=Infinity;
+    for (const [i,label] of shot.texts.entries()) {
+      const a=label.captionBox;
+      for (const other of shot.texts.slice(i+1)) {
+        const b=other.captionBox;
+        const horizontal=Math.max(b.x-a.x-a.w,a.x-b.x-b.w);
+        const vertical=Math.max(b.y-a.y-a.h,a.y-b.y-b.h);
+        minimumGap=Math.min(minimumGap,Math.hypot(Math.max(0,horizontal),Math.max(0,vertical)));
+        assert.ok(horizontal>=16 || vertical>=10,
+          "Crowded label backgrounds during "+state+": "+label.name+" and "+other.name);
+      }
+    }
+    console.log("Human "+state+" at "+page.viewport().width+"px and "+shot.zoom+
+      "%; nearest caption backgrounds "+Math.floor(minimumGap)+"px apart; visible: "+names.join(", "));
+  }
+  await use(page,"#reset",mobile);
+}
+
 async function matrix(page) {
   // Use a fresh instance of the actual UI in a blank tab. Keep real DOM form
   // submission and selection logic while isolating the bulk loop from the
@@ -324,6 +380,13 @@ async function run(browser,url,mobile) {
     await open(page,url);
     await checkTreeData(page);
     await checkSearch(page,mobile);
+    await checkHumanLabels(page,mobile);
+    if (!mobile) {
+      const original=page.viewport();
+      await page.setViewport({...original,width:1850,height:1037});
+      await checkHumanLabels(page,false);
+      await page.setViewport(original);
+    }
     await checkFilters(page,mobile);
     await checkPhotos(page,mobile);
     await checkComparisons(page,url,mobile);
