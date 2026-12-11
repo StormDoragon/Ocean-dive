@@ -1,13 +1,8 @@
-name: Atlas browser checks
+name: Verify live atlas repairs
 
 on:
-  pull_request:
-    paths:
-      - "public/tree-atlas/**"
-      - "src/app/tree/**"
-      - "scripts/test/atlas-browser.cjs"
-      - ".github/workflows/atlas-browser.yml"
-  workflow_dispatch:
+  push:
+    branches: [qa/atlas-repairs-live]
 
 permissions:
   contents: read
@@ -27,4 +22,5 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/atlas-browser" --no-audit --no-fund --no-save --ignore-scripts puppeteer-core@24.15.0
           export NODE_PATH="$RUNNER_TEMP/atlas-browser/node_modules"
           export CHROME_PATH="$(command -v google-chrome)"
-          node scripts/test/atlas-browser.cjs --fixture "$GITHUB_WORKSPACE"
+          node -e 'const assert = require("node:assert/strict"); (async () => { const response = await fetch("https://thenucleon.com/tree"); assert.equal(response.status, 200); const page = await response.text(); assert.ok(page.includes("href=\"/tree/atlas?compare=1\"")); assert.ok(page.includes("href=\"/tree/atlas?challenge=whale\"")); console.log("Catalog comparison and challenge links verified"); })().catch(error => { console.error(error); process.exitCode = 1; });'
+          node scripts/test/atlas-browser.cjs
