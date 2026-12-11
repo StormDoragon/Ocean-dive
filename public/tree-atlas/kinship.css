@@ -1,0 +1,121 @@
+.stage-tools {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 7px;
+}
+.stage-tools .scope-counter { margin: 0; align-self: center; }
+#kinship-open {
+  border: 1px solid #516c52;
+  border-radius: 18px;
+  color: var(--accent);
+  background: #203326;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#kinship-open:hover, #kinship-open[aria-expanded=true] { background: #344c35; }
+#kinship {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #516652 #15241b;
+  margin: 14px 34px 0;
+  z-index: 1;
+}
+.kin-panel {
+  border: 1px solid #3b5341;
+  border-radius: 12px;
+  padding: 13px 17px 12px;
+  background: linear-gradient(105deg, #1c3022, #13231a);
+}
+.kin-panel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kin-modes { display: flex; gap: 3px; }
+.kin-modes button, #kin-close, .kin-sharing button {
+  font-size: 13px;
+  color: var(--muted);
+  border-radius: 5px;
+  padding: 3px 8px;
+}
+.kin-modes button:hover, #kin-close:hover { background: #304234; }
+.kin-modes button[aria-pressed=true] {
+  background: #314633;
+  color: #d5edc5;
+  box-shadow: inset 0 -2px #829d74;
+}
+#kin-close { font: 21px/1 var(--sans); min-width: 33px; min-height: 31px; text-align: center; }
+#kin-question, #kin-verdict, #kin-ancestor {
+  color: var(--ink);
+  font: 400 22px/1.18 var(--serif);
+  letter-spacing: -.45px;
+}
+#kin-question { margin: 8px 0; }
+#kin-answer p, #kin-result p { color: var(--soft); font-size: 14px; margin-top: 4px; max-width: 75ch; }
+#kin-verdict, #kin-ancestor { color: #d6eac9; font-size: 19px; }
+.kin-choices { display: flex; gap: 8px; flex-wrap: wrap; }
+.kin-choices button, #kin-submit {
+  border: 1px solid #577459;
+  border-radius: 6px;
+  color: #e3f1dc;
+  background: #293d2c;
+  min-height: 33px;
+  padding: 4px 15px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.kin-choices button:hover, #kin-submit:hover { background: #3c573d; }
+.kin-sharing { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 7px; }
+.kin-sharing button { padding: 2px 0; color: var(--accent); text-decoration: underline; text-decoration-color: #6b856c; text-underline-offset: 3px; }
+#kin-share-status, #kin-error { font-size: 13px; color: var(--soft); }
+#kin-error { color: #ffd09a; margin-top: 5px; }
+#kin-share-url, #kin-form input {
+  border: 1px solid #536855;
+  border-radius: 5px;
+  background: #101d15;
+  padding: 5px 9px;
+  min-width: 0;
+  color: var(--ink);
+  line-height: 1.4;
+}
+#kin-share-url { flex: 1 1 180px; font-size: 13px; }
+.kin-legend { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 6px; }
+.kin-key { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--soft); }
+.kin-key::before { content: ""; width: 13px; height: 3px; background: var(--branch); border-radius: 2px; }
+.kin-path-1 { --branch: #75e0e5; }
+.kin-path-2 { --branch: #ffbc72; }
+.kin-path-3 { --branch: #c3a9ff; }
+#kin-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 9px; align-items: end; margin-top: 9px; }
+#kin-form label { display: grid; gap: 3px; font-size: 13px; color: #c6d7c9; }
+#kin-form input { width: 100%; font-size: 15px; }
+#kin-form input[aria-invalid=true] { border-color: #d9ac78; }
+#kin-result { margin-top: 9px; }
+.kin-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media(max-width:1000px) {
+  .stage-tools { gap: 5px; }
+  #kinship { margin: 11px 22px 0; }
+}
+@media(max-width:760px) {
+  .stage-tools { flex-direction: column; align-items: flex-end; flex-wrap: nowrap; gap: 5px; margin-top: 0; }
+  .stage-tools .scope-counter { align-self: flex-end; }
+  #kinship-open { font-size: 12px; padding: 5px 10px; }
+  #kinship { margin: 8px 13px 0; }
+  .kin-panel { padding: 8px 11px; border-radius: 8px; }
+  #kin-question { font-size: 20px; margin: 5px 0 8px; }
+  .kin-choices button, #kin-submit, .kin-modes button { min-height: 35px; }
+  .kin-sharing button { min-height: 31px; }
+  .kin-panel-top { align-items: flex-start; }
+  #kin-form { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 8px; margin-top: 6px; }
+  #kin-form input { font-size: 16px; }
+  #kin-submit { grid-column: 1/-1; justify-self: start; }
+  #kin-result p, #kin-answer p { line-height: 1.4; }
+  .kin-sharing { margin-top: 3px; }
+}
+@media(max-width:370px) {
+  .stage-head:has(.stage-tools) { flex-wrap: wrap; gap: 6px; }
+  .stage-tools { flex-direction: row; align-items: center; }
+  .stage-tools .scope-counter { align-self: center; }
+}

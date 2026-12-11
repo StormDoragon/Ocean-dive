@@ -32,9 +32,14 @@ export default function TreePage() {
           Trace shared ancestry across bacteria, archaea, and eukaryotes.
           The 3D atlas features 65 species and 50 broader groups.
         </p>
-        <Link href="/tree/atlas" prefetch={false} className="mt-4 inline-block rounded-full bg-signal px-5 py-2.5 font-semibold text-abyss-950 hover:bg-signal-400">
-          Open the 3D atlas
-        </Link>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Link href="/tree/atlas" prefetch={false} className="inline-block rounded-full bg-signal px-5 py-2.5 font-semibold text-abyss-950 hover:bg-signal-400">
+            Open the 3D atlas
+          </Link>
+          <Link href="/tree/atlas?challenge=whale" prefetch={false} className="link-glow">
+            Try the whale challenge
+          </Link>
+        </div>
       </section>
 
       <TreeExplorer root={root} />

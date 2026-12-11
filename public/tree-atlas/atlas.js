@@ -39,6 +39,7 @@
   const featureIds=photos.map(p=>p.id).filter(id=>byId.has(id));
   const featureRows = featureIds.length ? featureIds : ['octopus','oak','button-mushroom'];
   let featureIndex=0,selected='life',filter=null,scene,labelsOn=true;
+  let kinship;
   const mobile = matchMedia('(max-width:760px)');
   const dialog=$('dialog');
   const el=(tag,cls,txt)=>{const e=document.createElement(tag); if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
@@ -56,6 +57,7 @@
   mobile.addEventListener('change',()=>setSidebar(false));
   function choose(id,options={}) {
     if(!byId.has(id))return;
+    kinship?.close();
     selected=id;
     if(id==='life') {filter=null;scene?.reset();}
     else if(domains.includes(id)) {filter=id;scene?.setDomain(id);}
@@ -198,5 +200,22 @@
     onHover(id,x,y){const t=$('tooltip');t.hidden=!id;if(!id)return;t.textContent=byId.get(id).name;t.style.left=Math.max(4,Math.min(x+14,$('view').clientWidth-t.offsetWidth-5))+'px';t.style.top=Math.max(4,Math.min(y+14,$('view').clientHeight-t.offsetHeight-5))+'px';},
     onZoom(p){$('zoom-level').textContent=Math.round(p)+'%';},
     onMotion(on){$('rotate').setAttribute('aria-pressed',String(on));}
+  });
+  kinship=window.createKinship({
+    nodes,
+    showPaths(paths, ancestorId) {
+      scene.setComparison(paths, ancestorId);
+      const names = paths.map(path => byId.get(path[path.length - 1]).name).join(" · ");
+      $('readout').textContent = names;
+      $('readout').title = names;
+      $('scope-counter').textContent = paths.length + " species";
+      $('inspection').hidden = true;
+      $('mobile-selection').hidden = true;
+      for (const row of domainButtons.values()) row.setAttribute("aria-pressed", "false");
+    },
+    clearPaths() {
+      scene.setComparison([], null);
+      updateDetails();
+    }
   });
 })();
