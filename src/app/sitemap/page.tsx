@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 const sections = [
   ["/", "Home"], ["/discoveries", "All discoveries"], ["/discovery", "Discovery hub"],
   ["/map", "Discovery map"], ["/timeline", "Timeline"], ["/depth", "Ocean depth explorer"],
+  ["/deep-time", "Deep Time Earth fossil map"],
   ["/tree", "Tree of life"], ["/tree/atlas", "3D tree of life"], ["/ask", "Ask the atlas"], ["/categories", "Categories"],
   ["/locations", "Locations"], ["/organizations", "Research teams"], ["/tags", "Tags"],
   ["/about", "About The Nucleon"], ["/sources", "Sources"], ["/methodology", "Methodology"],
@@ -33,7 +34,7 @@ export default function SitemapPage() {
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {sections.map(([href, label]) => (
             <li key={href}>
-              <Link href={href} prefetch={href === "/tree/atlas" ? false : null} className="link-glow">{label}</Link>
+              <Link href={href} prefetch={href === "/tree/atlas" || href === "/deep-time" ? false : null} className="link-glow">{label}</Link>
             </li>
           ))}
         </ul>
