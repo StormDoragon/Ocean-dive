@@ -74,17 +74,26 @@ async function pair(page, one, two, ancestor) {
 }
 async function frame(page) {
   return page.evaluate(async()=>{
-    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    const tree=document.querySelector("#tree"), r=tree.getBoundingClientRect();
+    const tree=document.querySelector("#tree");
     const copy=document.createElement("canvas");copy.width=192;copy.height=128;
-    const ctx=copy.getContext("2d",{willReadFrequently:true});ctx.drawImage(tree,0,0,192,128);
-    return {w:r.width,h:r.height,pixels:[...ctx.getImageData(0,0,192,128).data]};
+    const ctx=copy.getContext("2d",{willReadFrequently:true});
+    const start=performance.now();
+    let sample;
+    // Resizing the panel can clear the canvas backing buffer before its scheduled repaint.
+    do {
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const r=tree.getBoundingClientRect();
+      ctx.clearRect(0,0,192,128);ctx.drawImage(tree,0,0,192,128);
+      const pixels=ctx.getImageData(0,0,192,128).data;
+      let painted=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>30)painted++;
+      sample={w:r.width,h:r.height,buffer:[tree.width,tree.height],painted,pixels};
+    } while(sample.painted<=300 && performance.now()-start<2500);
+    return {...sample,pixels:[...sample.pixels]};
   });
 }
 function drawn(image) {
-  let opaque=0;for(let i=3;i<image.pixels.length;i+=4)if(image.pixels[i]>30)opaque++;
-  assert.ok(image.w>=210 && image.h>=90,"Canvas must remain visible and usable: "+image.w+"×"+image.h);
-  assert.ok(opaque>300,"Canvas must contain rendered tree geometry");
+  assert.ok(image.w>=210 && image.h>=90,"Canvas must remain visible and usable: "+image.w+"x"+image.h);
+  assert.ok(image.painted>300,"Canvas must contain rendered tree geometry: "+image.painted+" painted pixels, "+image.w+"x"+image.h+" CSS, "+image.buffer.join("x")+" backing buffer");
 }
 function difference(a,b) {
   let changed=0;
@@ -156,7 +165,7 @@ async function run(browser, atlas, mobile) {
     const siteOrigin=new URL(atlas).origin;
     await context.overridePermissions(siteOrigin,["clipboard-read","clipboard-sanitized-write"]);
     await page.bringToFront();
-    page.on("pageerror",e=>errors.push(e.message));
+    page.on("pageerror",e=>{errors.push(e.message);console.error("Atlas page error: "+e.stack);});
     await open(page,atlas);
     await page.click("#kinship-open");await waitShown(page,'[data-choice="human"]');
     assert.equal(new URL(page.url()).searchParams.get("challenge"),"whale");
