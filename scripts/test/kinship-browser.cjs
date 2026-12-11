@@ -166,6 +166,17 @@ async function run(browser, atlas, mobile) {
     await context.overridePermissions(siteOrigin,["clipboard-read","clipboard-sanitized-write"]);
     await page.bringToFront();
     page.on("pageerror",e=>{errors.push(e.message);console.error("Atlas page error: "+e.stack);});
+    if (!mobile && siteOrigin === production) {
+      const landing = await page.goto(production + "/tree", {waitUntil:"domcontentloaded",timeout:35000});
+      assert.equal(landing.status(), 200);
+      const link = 'a[href="/tree/atlas?challenge=whale"]';
+      await page.waitForSelector(link, {visible:true,...timeout});
+      await page.click(link);
+      await waitShown(page,'[data-choice="shark"]');
+      assert.equal(new URL(page.url()).searchParams.get("challenge"),"whale");
+      assert.equal(await shown(page,"#kin-answer"),false);
+      console.log("CATALOG PASS: public Tree of Life link opens an unanswered challenge");
+    }
     await open(page,atlas);
     await page.click("#kinship-open");await waitShown(page,'[data-choice="human"]');
     assert.equal(new URL(page.url()).searchParams.get("challenge"),"whale");
