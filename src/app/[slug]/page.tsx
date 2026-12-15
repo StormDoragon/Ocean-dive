@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DiscoveryCard } from "@/components/DiscoveryCard";
 import { categories, getCategory } from "@/content/categories";
-import { getAnnualDiscoveries, getYears } from "@/lib/hubs";
-import type { CategorySlug } from "@/content/types";
+import { getAnnualDiscoveries } from "@/lib/hubs";
+import { getAnnualHubs, resolveAnnual } from "@/lib/annual-hubs";
 import { getAvailableMonths } from "@/lib/discoveries";
 import {
   breadcrumbJsonLd,
@@ -14,39 +14,8 @@ import {
   serializeJsonLd,
 } from "@/lib/seo";
 
-type AnnualHub = { slug: string; year: number; categorySlug?: CategorySlug; kind: "all" | "category" | "new-species" };
-
-function annualHubs(): AnnualHub[] {
-  // Only emit a hub when it actually has entries, mirroring the sitemap gating
-  // in app/sitemap.ts so generateStaticParams never prerenders an empty index.
-  return getYears().flatMap((year) => {
-    const all = getAnnualDiscoveries(year);
-    const hubs: AnnualHub[] = [
-      { slug: `scientific-discoveries-${year}`, year, kind: "all" },
-    ];
-    if (all.some((d) => d.subtopic.toLowerCase().includes("new species"))) {
-      hubs.push({ slug: `new-species-discovered-${year}`, year, kind: "new-species" });
-    }
-    for (const category of categories) {
-      if (getAnnualDiscoveries(year, category.slug).length > 0) {
-        hubs.push({
-          slug: `${category.slug}-discoveries-${year}`,
-          year,
-          categorySlug: category.slug,
-          kind: "category",
-        });
-      }
-    }
-    return hubs;
-  });
-}
-
-function resolveAnnual(slug: string): AnnualHub | null {
-  return annualHubs().find((hub) => hub.slug === slug) ?? null;
-}
-
 export function generateStaticParams() {
-  return annualHubs().map(({ slug }) => ({ slug }));
+  return getAnnualHubs().map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

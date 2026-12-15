@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getAll, getAvailableMonths } from "@/lib/discoveries";
 import { categories } from "@/content/categories";
-import { getAnnualDiscoveries, getLocations, getOrganizations, getSubtopics, getTags, getYears, isIndexableEntityHub, slugify } from "@/lib/hubs";
+import { getLocations, getOrganizations, getSubtopics, getTags, isIndexableEntityHub } from "@/lib/hubs";
+import { getAnnualHubs } from "@/lib/annual-hubs";
 import { getAllBlogPosts } from "@/content/blog";
 import { canonicalUrl, monthSlug } from "@/lib/seo";
 
@@ -61,34 +62,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  const archiveRoutes: MetadataRoute.Sitemap = getYears().flatMap((year) => {
-    const all = getAnnualDiscoveries(year);
-    const routes: MetadataRoute.Sitemap = [
-      {
-        url: canonicalUrl(`/scientific-discoveries-${year}`),
-        changeFrequency: "yearly",
-        priority: 0.7,
-      },
-    ];
-    const newSpecies = all.filter((d) => d.subtopic.toLowerCase().includes("new species"));
-    if (newSpecies.length > 0) {
-      routes.push({
-        url: canonicalUrl(`/new-species-discovered-${year}`),
-        changeFrequency: "yearly",
-        priority: 0.7,
-      });
-    }
-    for (const category of categories) {
-      const discoveries = getAnnualDiscoveries(year, category.slug);
-      if (discoveries.length === 0) continue;
-      routes.push({
-        url: canonicalUrl(`/${category.slug}-discoveries-${year}`),
-        changeFrequency: "yearly",
-        priority: 0.7,
-      });
-    }
-    return routes;
-  });
+  const archiveRoutes: MetadataRoute.Sitemap = getAnnualHubs().map(({ slug }) => ({
+    url: canonicalUrl(`/${slug}`),
+    changeFrequency: "yearly",
+    priority: 0.7,
+  }));
 
   const subtopicRoutes: MetadataRoute.Sitemap = categories.flatMap((category) =>
     getSubtopics(category.slug).map((subtopic) => ({
