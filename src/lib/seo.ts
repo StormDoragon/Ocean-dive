@@ -1,5 +1,6 @@
 import type { Discovery } from "@/content/types";
 import type { BlogPost } from "@/content/blog";
+import { isPlaceholderImage } from "@/lib/images";
 import { site } from "@/lib/site";
 
 /** The site URL without a trailing slash, for stable canonical URLs. */
@@ -21,6 +22,65 @@ export function serializeJsonLd(value: unknown): string {
 
 export function discoveryCanonicalUrl(discovery: Discovery): string {
   return canonicalUrl(`/discoveries/${discovery.slug}`);
+}
+
+export function searchRobots(index = true) {
+  return {
+    index,
+    follow: true,
+    googleBot: {
+      index,
+      follow: true,
+      "max-image-preview": "large" as const,
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  };
+}
+
+export function organizationLogoJsonLd() {
+  return {
+    "@type": "ImageObject",
+    url: canonicalUrl("/logo.png"),
+    width: 512,
+    height: 512,
+  };
+}
+
+export function discoverySearchImageUrl(discovery: Discovery): string {
+  const src = discovery.heroImage;
+  if (!src || isPlaceholderImage(src) || /\.svg(?:[?#]|$)/i.test(src)) {
+    return discoveryCanonicalUrl(discovery) + "/opengraph-image";
+  }
+  return absoluteImageUrl(src);
+}
+
+// Compare words rather than substrings ("ion" and "formation" are distinct).
+function titleWords(value: string): string[] {
+  return (value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).map((word) =>
+    word.replace(/ies$/, "y").replace(/(ch|sh|x|ss)es$/, "$1").replace(/(?<![usi])s$/, ""),
+  );
+}
+
+const genericTags = new Set([
+  "archaeology", "astronomy", "biology", "discovery", "earth science", "new species",
+  "ocean", "physics", "research", "science", "space", "species descriptions", "taxonomy", "technology",
+]);
+
+export function discoverySeoTitle(discovery: Discovery): string {
+  if (discovery.searchTitle) return discovery.searchTitle;
+  const { title, year, scientificName, tags } = discovery;
+  const words = new Set(titleWords(title));
+  const dated = words.has(String(year)) ? "" : " (" + year + ")";
+  const entity = [scientificName, ...tags].find((name) =>
+    name && !genericTags.has(name.toLowerCase()) &&
+    title.length + name.length + dated.length + 3 <= 90 &&
+    titleWords(name).some((word) => !words.has(word)),
+  );
+  if (!entity) return title + dated;
+  const label = entity === scientificName ? entity :
+    (entity[0].toUpperCase() + entity.slice(1)).replace(/\b(ai|cern|dart|dna|jwst|rna)\b/gi, (term) => term.toUpperCase());
+  return title + " — " + label + dated;
 }
 
 export function discoveryLastModified(discovery: Discovery): string | undefined {
@@ -65,7 +125,7 @@ export function discoveryArticleJsonLd(discovery: Discovery) {
     url: canonical,
     headline: discovery.title,
     description: discovery.summary,
-    image: [absoluteImageUrl(discovery.heroImage)],
+    image: [discoverySearchImageUrl(discovery)],
     datePublished: discovery.datePublished,
     dateModified: discoveryLastModified(discovery),
     mainEntityOfPage: canonical,
@@ -78,10 +138,7 @@ export function discoveryArticleJsonLd(discovery: Discovery) {
       "@type": "Organization",
       name: site.name,
       url: siteUrl,
-      logo: {
-        "@type": "ImageObject",
-        url: canonicalUrl("/icon.svg"),
-      },
+      logo: organizationLogoJsonLd(),
     },
     ...(citations.length ? { citation: citations } : {}),
     about: {
@@ -125,10 +182,7 @@ export function blogArticleJsonLd(post: BlogPost) {
       "@type": "Organization",
       name: site.name,
       url: siteUrl,
-      logo: {
-        "@type": "ImageObject",
-        url: canonicalUrl("/icon.svg"),
-      },
+      logo: organizationLogoJsonLd(),
     },
   };
 }
@@ -169,7 +223,7 @@ export function itemListJsonLd(
     "@type": "ItemList",
     name,
     numberOfItems: items.length,
-    itemListElement: items.map((item, index) => ({
+    itemListElement: items.slice(0, 100).map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: item.name,

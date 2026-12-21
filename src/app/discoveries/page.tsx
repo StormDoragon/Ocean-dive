@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SearchableDirectory } from "@/components/SearchableDirectory";
-import { getAll } from "@/lib/discoveries";
+import { getAllCardItems } from "@/lib/discoveries";
 import { categories } from "@/content/categories";
 import { canonicalUrl, itemListJsonLd, serializeJsonLd } from "@/lib/seo";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function DiscoveriesPage() {
-  const discoveries = getAll();
+  const discoveries = getAllCardItems();
   const jsonLd = {
     "@context": "https://schema.org",
     ...itemListJsonLd(

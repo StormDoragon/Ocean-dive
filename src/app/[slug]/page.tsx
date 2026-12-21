@@ -1,65 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DiscoveryCard } from "@/components/DiscoveryCard";
-import { categories, getCategory } from "@/content/categories";
-import { getAnnualDiscoveries, getYears } from "@/lib/hubs";
-import type { CategorySlug } from "@/content/types";
+import { DiscoveryArchive } from "@/components/HubLists";
+import { getCategory } from "@/content/categories";
+import { getAnnualHubs, isIndexableEntityHub } from "@/lib/hubs";
 import { getAvailableMonths } from "@/lib/discoveries";
 import {
   breadcrumbJsonLd,
   canonicalUrl,
   itemListJsonLd,
   monthLabel,
+  searchRobots,
   serializeJsonLd,
 } from "@/lib/seo";
 
-type AnnualHub = { slug: string; year: number; categorySlug?: CategorySlug; kind: "all" | "category" | "new-species" };
-
-function annualHubs(): AnnualHub[] {
-  // Only emit a hub when it actually has entries, mirroring the sitemap gating
-  // in app/sitemap.ts so generateStaticParams never prerenders an empty index.
-  return getYears().flatMap((year) => {
-    const all = getAnnualDiscoveries(year);
-    const hubs: AnnualHub[] = [
-      { slug: `scientific-discoveries-${year}`, year, kind: "all" },
-    ];
-    if (all.some((d) => d.subtopic.toLowerCase().includes("new species"))) {
-      hubs.push({ slug: `new-species-discovered-${year}`, year, kind: "new-species" });
-    }
-    for (const category of categories) {
-      if (getAnnualDiscoveries(year, category.slug).length > 0) {
-        hubs.push({
-          slug: `${category.slug}-discoveries-${year}`,
-          year,
-          categorySlug: category.slug,
-          kind: "category",
-        });
-      }
-    }
-    return hubs;
-  });
-}
-
-function resolveAnnual(slug: string): AnnualHub | null {
-  return annualHubs().find((hub) => hub.slug === slug) ?? null;
+function resolveAnnual(slug: string) {
+  const hub = getAnnualHubs().find((entry) => entry.slug === slug);
+  if (!hub) return null;
+  const category = hub.categorySlug ? getCategory(hub.categorySlug)?.name.replace(/ discoveries$/i, "") : undefined;
+  const label = category ? `${category} Discoveries` : hub.kind === "new-species" ? "New Species Discovered" : "Scientific Discoveries";
+  return { ...hub, label };
 }
 
 export function generateStaticParams() {
-  return annualHubs().map(({ slug }) => ({ slug }));
+  return getAnnualHubs().map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const hub = resolveAnnual(slug);
   if (!hub) return { title: "Archive not found" };
-  const category = hub.categorySlug ? getCategory(hub.categorySlug) : undefined;
-  const label = category ? `${category.name} discoveries` : hub.kind === "new-species" ? "New species discovered" : "Scientific discoveries";
+  const { label } = hub;
   const canonical = canonicalUrl(`/${hub.slug}`);
   return {
     title: `${label} ${hub.year}`,
     description: `Browse ${label.toLowerCase()} from ${hub.year}, with source-backed entries, locations, institutions, and scientific context.`,
     alternates: { canonical },
+    robots: searchRobots(isIndexableEntityHub(hub)),
     openGraph: { type: "website", url: canonical },
   };
 }
@@ -68,10 +45,8 @@ export default async function AnnualHubPage({ params }: { params: Promise<{ slug
   const { slug } = await params;
   const hub = resolveAnnual(slug);
   if (!hub) notFound();
-  const category = hub.categorySlug ? getCategory(hub.categorySlug) : undefined;
-  const all = getAnnualDiscoveries(hub.year, hub.categorySlug);
-  const discoveries = hub.kind === "new-species" ? all.filter((d) => d.subtopic.toLowerCase().includes("new species")) : all;
-  const title = category ? `${category.name} Discoveries in ${hub.year}` : hub.kind === "new-species" ? `New Species Discovered in ${hub.year}` : `Scientific Discoveries in ${hub.year}`;
+  const { discoveries } = hub;
+  const title = `${hub.label} in ${hub.year}`;
   const months = getAvailableMonths().filter(({ year, month }) =>
     year === hub.year && discoveries.some((d) => {
       const date = new Date(`${d.dateDiscovered}T00:00:00Z`);
@@ -105,8 +80,8 @@ export default async function AnnualHubPage({ params }: { params: Promise<{ slug
         </p>
       </header>
 
-      <section className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {discoveries.map((discovery) => <DiscoveryCard key={discovery.slug} discovery={discovery} />)}
+      <section className="mt-10">
+        <DiscoveryArchive discoveries={discoveries} />
       </section>
 
       {months.length > 0 ? (

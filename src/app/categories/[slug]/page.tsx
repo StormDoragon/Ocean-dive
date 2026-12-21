@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DiscoveryCard } from "@/components/DiscoveryCard";
+import { DiscoveryArchive } from "@/components/HubLists";
 import { GuideCard } from "@/components/GuideCard";
 import { categories, getCategory } from "@/content/categories";
 import { getRecentBlogPosts } from "@/content/blog";
@@ -196,10 +196,8 @@ export default async function CategoryPage({
             No discoveries catalogued here yet — check back soon.
           </p>
         ) : (
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {discoveries.map((d) => (
-              <DiscoveryCard key={d.slug} discovery={d} />
-            ))}
+          <div className="mt-5">
+            <DiscoveryArchive discoveries={discoveries} />
           </div>
         )}
       </section>

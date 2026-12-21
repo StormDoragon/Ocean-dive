@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DiscoveryCard } from "@/components/DiscoveryCard";
-import { getCategory } from "@/content/categories";
-import type { Discovery } from "@/content/types";
+import { PaginatedDiscoveryGrid } from "@/components/PaginatedDiscoveryGrid";
+import { categories } from "@/content/categories";
+import type { DiscoveryCardFields } from "@/lib/discoveries";
 
 interface TimelineExplorerProps {
-  discoveries: Discovery[];
+  discoveries: DiscoveryCardFields[];
   minYear: number;
   maxYear: number;
 }
@@ -46,6 +46,30 @@ export function TimelineExplorer({
     () => discoveries.filter((d) => d.year <= year),
     [discoveries, year],
   );
+
+  // One link per year and field. A multi-entry dot opens the entire group.
+  const dots = useMemo(() => {
+    const groups = new Map<string, { first: DiscoveryCardFields; count: number }>();
+    for (const d of discoveries) {
+      const key = `${d.categorySlug}-discoveries-${d.year}`;
+      const group = groups.get(key);
+      if (group) group.count += 1;
+      else groups.set(key, { first: d, count: 1 });
+    }
+    return Array.from(groups, ([slug, { first, count }]) => {
+      const row = categories.findIndex((c) => c.slug === first.categorySlug);
+      const category = categories[row];
+      return {
+        year: first.year,
+        top: `${((row + 0.5) / categories.length) * 100}%`,
+        color: category.color,
+        href: count === 1 ? `/discoveries/${first.slug}` : `/${slug}`,
+        label: count === 1
+          ? `${first.title} (${first.year})`
+          : `${category.name} (${first.year}) · ${count} discoveries`,
+      };
+    });
+  }, [discoveries]);
 
   const ticks = useMemo(() => {
     const step = span > 60 ? 20 : span > 30 ? 10 : 5;
@@ -93,7 +117,7 @@ export function TimelineExplorer({
         </div>
 
         {/* Timeline track with dots */}
-        <div className="relative mt-8 mb-2 h-16">
+        <div className="relative mt-8 mb-2 h-24">
           {/* baseline */}
           <div className="absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 bg-white/15" />
           {/* progress fill */}
@@ -103,35 +127,24 @@ export function TimelineExplorer({
           />
           {/* current-year handle */}
           <div
-            className="absolute top-1/2 z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-abyss-950 bg-signal shadow-[0_0_12px_#38e1ff]"
+            className="pointer-events-none absolute top-1/2 z-10 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-abyss-950 bg-signal shadow-[0_0_12px_#38e1ff]"
             style={{ left: `${pct(year)}%` }}
           />
           {/* discovery dots */}
-          {discoveries.map((d) => {
-            const category = getCategory(d.categorySlug);
-            const on = d.year <= year;
-            return (
-              <a
-                key={d.slug}
-                href={`/discoveries/${d.slug}`}
-                title={`${d.title} (${d.year})`}
-                className="group absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
-                style={{ left: `${pct(d.year)}%` }}
-              >
-                <span
-                  className="block h-2.5 w-2.5 rounded-full transition-all duration-300"
-                  style={{
-                    backgroundColor: on ? category?.color ?? "#38e1ff" : "#1c2a52",
-                    boxShadow: on ? `0 0 8px ${category?.color ?? "#38e1ff"}` : "none",
-                    transform: on ? "scale(1.15)" : "scale(0.8)",
-                  }}
-                />
-                <span className="pointer-events-none absolute bottom-5 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-abyss-800 px-2 py-1 text-xs text-white group-hover:block">
-                  {d.title}
-                </span>
-              </a>
-            );
-          })}
+          {dots.map((dot) => (
+            <a
+              key={dot.href}
+              href={dot.href}
+              title={dot.label}
+              aria-label={dot.label}
+              className="absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors hover:ring-2 hover:ring-white lg:h-2 lg:w-2"
+              style={{
+                left: `${pct(dot.year)}%`,
+                top: dot.top,
+                backgroundColor: dot.year <= year ? dot.color : "#1c2a52",
+              }}
+            />
+          ))}
         </div>
 
         {/* Slider */}
@@ -167,14 +180,7 @@ export function TimelineExplorer({
             Nothing documented yet by {year}. Move forward in time.
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {revealed
-              .slice()
-              .sort((a, b) => b.dateDiscovered.localeCompare(a.dateDiscovered))
-              .map((d) => (
-                <DiscoveryCard key={d.slug} discovery={d} />
-              ))}
-          </div>
+          <PaginatedDiscoveryGrid key={year} discoveries={revealed} />
         )}
       </div>
     </div>

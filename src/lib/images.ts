@@ -56,7 +56,11 @@ const RELATION_LABELS: Record<Exclude<ImageRelation, "exact">, string> = {
  * hero image. Explicit fields on the entry always win; placeholders fall back to
  * an honest description so no image is uncredited or misleadingly labeled.
  */
-export function imagePresentation(discovery: Discovery): ImagePresentation {
+export function imagePresentation(discovery: Pick<
+  Discovery,
+  | "heroImage" | "title" | "imageAlt" | "imageType" | "imageRelation"
+  | "imageCredit" | "imageSourceUrl" | "imageLicense"
+>): ImagePresentation {
   const placeholder = isPlaceholderImage(discovery.heroImage);
   const alt =
     discovery.imageAlt?.trim() ||

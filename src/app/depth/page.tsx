@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DepthExplorer } from "@/components/depth/DepthExplorer";
+import { DepthExplorer, type DepthCardItem } from "@/components/depth/DepthExplorer";
 import { oceanGuideSlug } from "@/content/reference-reading";
+import type { Discovery } from "@/content/types";
 import { getDepthZones, getDeepestDiscovery } from "@/lib/ocean";
 import { canonicalUrl } from "@/lib/seo";
 
@@ -12,8 +13,26 @@ export const metadata: Metadata = {
   alternates: { canonical: canonicalUrl("/depth") },
 };
 
+function toDepthCard(d: Discovery): DepthCardItem {
+  return {
+    slug: d.slug,
+    title: d.title,
+    heroImage: d.heroImage,
+    imageAlt: d.imageAlt,
+    subtopic: d.subtopic,
+    summary: d.summary,
+    depthMeters: d.location.depthMeters!, // getDepthZones only returns measured finds.
+  };
+}
+
 export default function DepthPage() {
-  const zones = getDepthZones();
+  const zones = getDepthZones().map((zone) => ({
+    ...zone,
+    // The final zone is open-ended for filtering. Use its displayed depth for the rail.
+    max: Number.isFinite(zone.max) ? zone.max : 11034,
+    discoveries: zone.discoveries.map(toDepthCard),
+    lakeRiverDiscoveries: zone.lakeRiverDiscoveries.map(toDepthCard),
+  }));
   const deepest = getDeepestDiscovery();
 
   return (

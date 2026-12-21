@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TreeExplorer } from "@/components/tree/TreeExplorer";
-import { buildTaxonomyTree } from "@/lib/tree";
+import { TreeExplorer, type ExplorerNode } from "@/components/tree/TreeExplorer";
+import { toCardFields } from "@/lib/discoveries";
+import { buildTaxonomyTree, type TaxNode } from "@/lib/tree";
 import { canonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -11,8 +12,16 @@ export const metadata: Metadata = {
   alternates: { canonical: canonicalUrl("/tree") },
 };
 
+function toExplorerNode(node: TaxNode): ExplorerNode {
+  return {
+    ...node,
+    discoveries: node.discoveries.map(toCardFields),
+    children: node.children.map(toExplorerNode),
+  };
+}
+
 export default function TreePage() {
-  const root = buildTaxonomyTree();
+  const root = toExplorerNode(buildTaxonomyTree());
 
   return (
     <div className="container-page py-10">

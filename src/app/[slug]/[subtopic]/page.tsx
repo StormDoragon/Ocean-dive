@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DiscoveryCard } from "@/components/DiscoveryCard";
 import { categories, getCategory } from "@/content/categories";
-import { getSubtopics } from "@/lib/hubs";
+import { getSubtopics, isIndexableEntityHub } from "@/lib/hubs";
 import type { CategorySlug } from "@/content/types";
 import {
   breadcrumbJsonLd,
   canonicalUrl,
   itemListJsonLd,
+  searchRobots,
   serializeJsonLd,
 } from "@/lib/seo";
 
@@ -41,6 +42,7 @@ export async function generateMetadata({
     title: `${topic.subtopic.name} ${topic.category.name}: Scientific Discoveries`,
     description: `Explore ${topic.subtopic.name.toLowerCase()} discoveries in ${topic.category.name.toLowerCase()}, with context, timelines, sources, and related research.`,
     alternates: { canonical },
+    robots: searchRobots(isIndexableEntityHub(topic.subtopic)),
     openGraph: { type: "website", url: canonical },
   };
 }

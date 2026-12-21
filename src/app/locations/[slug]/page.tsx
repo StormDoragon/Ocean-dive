@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EntityHub } from "@/components/EntityHub";
 import { getLocations, isIndexableEntityHub } from "@/lib/hubs";
-import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, serializeJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, searchRobots, serializeJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return getLocations().map((location) => ({ slug: location.slug }));
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${location.name}: Scientific Discoveries`,
     description: `Explore scientific discoveries documented at ${location.name}, including the research context, dates, and institutions connected to the site.`,
     alternates: { canonical },
-    robots: { index: isIndexableEntityHub(location), follow: true },
+    robots: searchRobots(isIndexableEntityHub(location)),
     openGraph: { type: "website", url: canonical },
   };
 }

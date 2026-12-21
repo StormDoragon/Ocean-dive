@@ -62,9 +62,15 @@ export function getYears(): number[] {
   return [...new Set(getAll().map((d) => d.year))].sort((a, b) => b - a);
 }
 
-/** Single-entry taxonomy pages remain available from the atlas directories. */
+/** Smaller archives stay accessible to readers, but are excluded from search. */
+export const MIN_INDEXABLE_HUB_ENTRIES = 4;
+
+export function isIndexableHubCount(count: number): boolean {
+  return count >= MIN_INDEXABLE_HUB_ENTRIES;
+}
+
 export function isIndexableEntityHub(hub: { discoveries: Discovery[] }): boolean {
-  return hub.discoveries.length >= 2;
+  return isIndexableHubCount(hub.discoveries.length);
 }
 
 export function getOrganizations() {
@@ -126,4 +132,44 @@ export function getCategoryContext(categorySlug: CategorySlug) {
 
 export function getAnnualDiscoveries(year: number, categorySlug?: CategorySlug): Discovery[] {
   return getAll().filter((d) => d.year === year && (!categorySlug || d.categorySlug === categorySlug));
+}
+
+interface AnnualHub {
+  slug: string;
+  year: number;
+  kind: "all" | "category" | "new-species";
+  categorySlug?: CategorySlug;
+  discoveries: Discovery[];
+}
+
+/** The page, metadata and sitemap must count the same entries for each archive. */
+export function getAnnualHubs(): AnnualHub[] {
+  const byYear = new Map<number, Discovery[]>();
+  for (const discovery of getAll()) {
+    const entries = byYear.get(discovery.year) ?? [];
+    entries.push(discovery);
+    byYear.set(discovery.year, entries);
+  }
+
+  const hubs: AnnualHub[] = [];
+  for (const [year, discoveries] of byYear) {
+    hubs.push({ slug: `scientific-discoveries-${year}`, year, kind: "all", discoveries });
+    const newSpecies = discoveries.filter((d) => d.subtopic.toLowerCase().includes("new species"));
+    if (newSpecies.length) {
+      hubs.push({ slug: `new-species-discovered-${year}`, year, kind: "new-species", discoveries: newSpecies });
+    }
+    for (const category of categories) {
+      const entries = discoveries.filter((d) => d.categorySlug === category.slug);
+      if (entries.length) {
+        hubs.push({
+          slug: `${category.slug}-discoveries-${year}`,
+          year,
+          kind: "category",
+          categorySlug: category.slug,
+          discoveries: entries,
+        });
+      }
+    }
+  }
+  return hubs;
 }

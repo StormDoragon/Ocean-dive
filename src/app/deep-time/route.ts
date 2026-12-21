@@ -3,6 +3,8 @@ import { canonicalUrl, serializeJsonLd } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export function GET() {
+  const title = "Deep Time Earth · The Nucleon";
+  const image = canonicalUrl("/opengraph-image");
   const url = canonicalUrl("/deep-time");
   const description = "Choose a fossil and find its discovery site on a reconstructed ancient Earth. Compare its position with the same site today.";
   const schema = serializeJsonLd({
@@ -10,6 +12,7 @@ export function GET() {
     "@type": "WebApplication",
     name: "Deep Time Earth",
     url,
+    image,
     description,
     applicationCategory: "EducationalApplication",
     operatingSystem: "Any",
@@ -21,15 +24,24 @@ export function GET() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b21">
+  <title>${title}</title>
   <meta name="description" content="${description}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="${url}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Deep Time Earth · The Nucleon">
+  <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${url}">
-  <title>Deep Time Earth · The Nucleon</title>
-  <link rel="canonical" href="${url}">
+  <meta property="og:image" content="${image}">
+  <meta property="og:image:alt" content="The Nucleon · An atlas of scientific discovery">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${image}">
+  <meta name="twitter:image:alt" content="The Nucleon · An atlas of scientific discovery">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/deep-time/deep-time.css">
+  <style media="(scripting: none)">#share-fossil, #load-status { display: none; }</style>
   <script type="application/ld+json">${schema}</script>
   <script defer src="/deep-time/deep-time.js"></script>
 </head>
@@ -50,7 +62,20 @@ export function GET() {
     <p role="status" id="share-status" class="feedback" hidden></p>
     <label id="share-fallback" class="feedback" hidden>Copy this link <input id="share-link" type="url" readonly></label>
     <p role="status" class="feedback" id="load-status">Loading fossil records…</p>
-    <noscript><p>Enable JavaScript to switch fossils and compare the maps.</p></noscript>
+    <noscript>
+      <p>Enable JavaScript to switch fossils and compare the maps.</p>
+      <h2>Read about fossil discoveries</h2>
+      <ul>
+        <li><a href="/discoveries/burgess-shale-anomalocaris-soft-prey-biomechanics">How Anomalocaris caught prey</a></li>
+        <li><a href="/discoveries/kootenay-tokummia-mandibulate-mouthpart-fossils">The early jaws of Tokummia</a></li>
+        <li><a href="/discoveries/churchill-manitoba-isotelus-rex-giant-trilobite">A giant trilobite from Manitoba</a></li>
+        <li><a href="/discoveries/ellesmere-tiktaalik-pelvic-girdle-hind-fin">What Tiktaalik’s pelvis reveals about its hind fins</a></li>
+        <li><a href="/discoveries/otago-kumimanu-fordycei-giant-penguin-humerus-mass-estimate">A giant penguin from New Zealand</a></li>
+        <li><a href="/discoveries/playa-media-luna-peregocetus-amphibious-whale">A whale that could walk on land</a></li>
+        <li><a href="/discoveries/pebanista-yacuruna-giant-river-dolphin">A giant river dolphin from the Amazon</a></li>
+        <li><a href="/categories/dinosaurs-fossils">All dinosaur and fossil discoveries</a></li>
+      </ul>
+    </noscript>
     <div id="atlas-content" hidden>
       <div class="atlas-grid">
         <section class="record" aria-label="Fossil record">

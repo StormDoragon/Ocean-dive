@@ -37,9 +37,18 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.description,
+    keywords: post.tags,
     alternates: { canonical },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
+      ...(ogImages ? { images: ogImages } : {}),
+    },
     openGraph: {
       type: "article",
+      section: post.category ? getCategory(post.category)?.name : "Field guides",
+      tags: post.tags,
       url: canonical,
       title: post.title,
       description: post.description,

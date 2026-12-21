@@ -2,9 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { DiscoveryCard } from "@/components/DiscoveryCard";
+import type { DiscoveryCardFields } from "@/lib/discoveries";
 import type { TaxNode } from "@/lib/tree";
 
-export function TreeExplorer({ root }: { root: TaxNode }) {
+export interface ExplorerNode extends Omit<TaxNode, "children" | "discoveries"> {
+  children: ExplorerNode[];
+  discoveries: DiscoveryCardFields[];
+}
+
+export function TreeExplorer({ root }: { root: ExplorerNode }) {
   // `path` is the list of node names from the root down to the current node.
   const [path, setPath] = useState<string[]>([]);
 
@@ -108,8 +114,8 @@ export function TreeExplorer({ root }: { root: TaxNode }) {
 }
 
 /** Resolve the chain of nodes named by `path`, for breadcrumbs. */
-function resolveChain(root: TaxNode, path: string[]): TaxNode[] {
-  const chain: TaxNode[] = [];
+function resolveChain(root: ExplorerNode, path: string[]): ExplorerNode[] {
+  const chain: ExplorerNode[] = [];
   let node = root;
   for (const name of path) {
     const next = node.children.find((c) => c.name === name);
