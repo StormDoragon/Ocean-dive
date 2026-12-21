@@ -8,6 +8,7 @@ import { getAvailableMonths } from "@/lib/discoveries";
 import {
   breadcrumbJsonLd,
   canonicalUrl,
+  hubSocialMetadata,
   itemListJsonLd,
   monthLabel,
   searchRobots,
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: `Browse ${label.toLowerCase()} from ${hub.year}, with source-backed entries, locations, institutions, and scientific context.`,
     alternates: { canonical },
     robots: searchRobots(isIndexableEntityHub(hub)),
-    openGraph: { type: "website", url: canonical },
+    ...hubSocialMetadata(canonical),
   };
 }
 

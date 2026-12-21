@@ -47,12 +47,28 @@ export function organizationLogoJsonLd() {
   };
 }
 
-export function discoverySearchImageUrl(discovery: Discovery): string {
-  const src = discovery.heroImage;
-  if (!src || isPlaceholderImage(src) || /\.svg(?:[?#]|$)/i.test(src)) {
-    return discoveryCanonicalUrl(discovery) + "/opengraph-image";
-  }
+// A year in /discoveries/[slug]/[month] is not an article slug. Explicit
+// images prevent Next from using a non-existent /discoveries/YYYY/twitter-image.
+export function hubSocialMetadata(canonical: string) {
+  const images = [canonicalUrl("/opengraph-image")];
+  return {
+    openGraph: { type: "website" as const, url: canonical, images },
+    twitter: { card: "summary_large_image" as const, images },
+  };
+}
+
+function rasterImageUrl(src: string | undefined): string | undefined {
+  if (!src || isPlaceholderImage(src) || /\.svg(?:[?#]|$)/i.test(src)) return undefined;
   return absoluteImageUrl(src);
+}
+
+export function discoverySearchImageUrl(discovery: Discovery): string {
+  return rasterImageUrl(discovery.heroImage) ?? discoveryCanonicalUrl(discovery) + "/opengraph-image";
+}
+
+export function blogImageUrl(post: BlogPost): string {
+  const src = post.heroImage?.placeholder ? undefined : post.heroImage?.src;
+  return rasterImageUrl(src) ?? canonicalUrl("/opengraph-image");
 }
 
 // Compare words rather than substrings ("ion" and "formation" are distinct).
@@ -168,6 +184,7 @@ export function blogArticleJsonLd(post: BlogPost) {
     "@id": `${canonical}#article`,
     url: canonical,
     headline: post.title,
+    image: [blogImageUrl(post)],
     description: post.description,
     datePublished: post.datePublished,
     dateModified: post.dateUpdated ?? post.datePublished,

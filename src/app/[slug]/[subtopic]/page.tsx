@@ -8,6 +8,7 @@ import type { CategorySlug } from "@/content/types";
 import {
   breadcrumbJsonLd,
   canonicalUrl,
+  hubSocialMetadata,
   itemListJsonLd,
   searchRobots,
   serializeJsonLd,
@@ -43,7 +44,7 @@ export async function generateMetadata({
     description: `Explore ${topic.subtopic.name.toLowerCase()} discoveries in ${topic.category.name.toLowerCase()}, with context, timelines, sources, and related research.`,
     alternates: { canonical },
     robots: searchRobots(isIndexableEntityHub(topic.subtopic)),
-    openGraph: { type: "website", url: canonical },
+    ...hubSocialMetadata(canonical),
   };
 }
 

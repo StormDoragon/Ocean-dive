@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EntityHub } from "@/components/EntityHub";
 import { getTags, isIndexableEntityHub } from "@/lib/hubs";
-import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, searchRobots, serializeJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, canonicalUrl, hubSocialMetadata, itemListJsonLd, searchRobots, serializeJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return getTags().map((tag) => ({ slug: tag.slug }));
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: `Browse source-backed scientific discoveries tagged ${tag.name.toLowerCase()}, with related topics, locations, and research context.`,
     alternates: { canonical },
     robots: searchRobots(isIndexableEntityHub(tag)),
-    openGraph: { type: "website", url: canonical },
+    ...hubSocialMetadata(canonical),
   };
 }
 

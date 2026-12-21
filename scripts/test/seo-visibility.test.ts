@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
+import { getAllBlogPosts } from "@/content/blog";
 import sitemap from "@/app/sitemap";
 import { GET as deepTime } from "@/app/deep-time/route";
 import { GET as atlas } from "@/app/tree/atlas/route";
 import { getAll, getAllCardItems, getBySlug } from "@/lib/discoveries";
 import { isIndexableHubCount } from "@/lib/hubs";
 import {
-  canonicalUrl, discoveryArticleJsonLd, discoveryCanonicalUrl,
+  blogArticleJsonLd, blogImageUrl, canonicalUrl, discoveryArticleJsonLd, discoveryCanonicalUrl, hubSocialMetadata,
   discoverySearchImageUrl, discoverySeoTitle, itemListJsonLd,
   organizationLogoJsonLd, searchRobots,
 } from "@/lib/seo";
@@ -35,6 +36,16 @@ test("every discovery has the same raster image in the sitemap and article", () 
   const d = getAll()[0];
   for (const heroImage of ["/images/categories/ocean.png", "/chart.SVG?size=full"]) {
     assert.equal(discoverySearchImageUrl({ ...d, heroImage }), discoveryCanonicalUrl(d) + "/opengraph-image");
+  }
+});
+
+test("monthly archives and field guides use raster previews without year-based image routes", () => {
+  const { openGraph, twitter } = hubSocialMetadata(canonicalUrl("/discoveries/1951/may"));
+  assert.deepEqual(openGraph.images, [canonicalUrl("/opengraph-image")]);
+  assert.deepEqual(twitter.images, openGraph.images);
+  for (const post of getAllBlogPosts()) {
+    assert.doesNotMatch(blogImageUrl(post), /\.svg(?:[?#]|$)/i);
+    assert.deepEqual(blogArticleJsonLd(post).image, [blogImageUrl(post)]);
   }
 });
 

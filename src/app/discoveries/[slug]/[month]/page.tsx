@@ -7,6 +7,7 @@ import { isIndexableHubCount } from "@/lib/hubs";
 import {
   breadcrumbJsonLd,
   canonicalUrl,
+  hubSocialMetadata,
   itemListJsonLd,
   monthLabel,
   monthNumberFromSlug,
@@ -48,7 +49,7 @@ export async function generateMetadata({
     description: `Scientific discoveries catalogued in ${label}, including research in space, oceans, biology, physics, and Earth science.`,
     alternates: { canonical },
     robots: searchRobots(isIndexableHubCount(archive.count)),
-    openGraph: { type: "website", url: canonical },
+    ...hubSocialMetadata(canonical),
   };
 }
 

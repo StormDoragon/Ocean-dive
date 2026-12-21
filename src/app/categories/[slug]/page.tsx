@@ -10,6 +10,7 @@ import type { CategorySlug } from "@/content/types";
 import {
   breadcrumbJsonLd,
   canonicalUrl,
+  hubSocialMetadata,
   itemListJsonLd,
   serializeJsonLd,
 } from "@/lib/seo";
@@ -31,7 +32,7 @@ export async function generateMetadata({
     title: `${category.name}: Discoveries and Scientific Research`,
     description: category.description,
     alternates: { canonical },
-    openGraph: { type: "website", url: canonical },
+    ...hubSocialMetadata(canonical),
   };
 }
 
