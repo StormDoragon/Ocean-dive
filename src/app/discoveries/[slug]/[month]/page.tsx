@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DiscoveryCard } from "@/components/DiscoveryCard";
 import { getAvailableMonths, getByMonth } from "@/lib/discoveries";
+import { isIndexableHubCount } from "@/lib/hubs";
 import {
   breadcrumbJsonLd,
   canonicalUrl,
+  hubSocialMetadata,
   itemListJsonLd,
   monthLabel,
   monthNumberFromSlug,
+  searchRobots,
   serializeJsonLd,
 } from "@/lib/seo";
 
@@ -23,10 +26,9 @@ function resolveArchive(yearParam: string, monthParam: string) {
   const year = Number(yearParam);
   const month = monthNumberFromSlug(monthParam);
   if (!Number.isInteger(year) || year < 1 || !month) return null;
-  const available = getAvailableMonths().some(
+  return getAvailableMonths().find(
     (entry) => entry.year === year && entry.month === month,
   );
-  return available ? { year, month } : null;
 }
 
 export async function generateMetadata({
@@ -46,7 +48,8 @@ export async function generateMetadata({
     title: `${label} Scientific Discoveries`,
     description: `Scientific discoveries catalogued in ${label}, including research in space, oceans, biology, physics, and Earth science.`,
     alternates: { canonical },
-    openGraph: { type: "website", url: canonical },
+    robots: searchRobots(isIndexableHubCount(archive.count)),
+    ...hubSocialMetadata(canonical),
   };
 }
 

@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { Providers } from "@/components/account/Providers";
 import { site } from "@/lib/site";
 import { editorialTeam } from "@/content/editorial";
-import { canonicalUrl, serializeJsonLd, siteUrl } from "@/lib/seo";
+import { organizationLogoJsonLd, searchRobots, serializeJsonLd, siteUrl } from "@/lib/seo";
 import { Analytics } from "@vercel/analytics/next";
 
 // Site voice: Archivo (variable weight + width — wide instances act as the
@@ -34,20 +34,7 @@ export const metadata: Metadata = {
   authors: [{ name: editorialTeam.name, url: editorialTeam.url }],
   applicationName: site.name,
   icons: { icon: { url: "/icon.svg?v=nucleon", type: "image/svg+xml", sizes: "any" } },
-  openGraph: {
-    type: "website",
-    siteName: site.name,
-    title: `${site.name} — A directory of scientific discovery`,
-    description: site.description,
-    // Social card image is supplied by app/opengraph-image.tsx (generated PNG).
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} — A directory of scientific discovery`,
-    description: site.description,
-    // Social card image is supplied by app/twitter-image.tsx (generated PNG).
-  },
-  alternates: { canonical: canonicalUrl("/") },
+  robots: searchRobots(),
   // Search-engine ownership verification (Workstream 4). Set the tokens in the
   // environment to emit the meta tags; unset, nothing is rendered.
   verification: {
@@ -68,7 +55,7 @@ const siteJsonLd = {
       "@id": `${siteUrl}#organization`,
       name: site.name,
       url: siteUrl,
-      logo: { "@type": "ImageObject", url: canonicalUrl("/icon.svg") },
+      logo: organizationLogoJsonLd(),
     },
     {
       "@type": "WebSite",

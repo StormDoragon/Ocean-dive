@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TimelineExplorer } from "@/components/timeline/TimelineExplorer";
-import { getAll, getYearBounds } from "@/lib/discoveries";
+import { getAll, getYearBounds, toCardFields } from "@/lib/discoveries";
 import { canonicalUrl, itemListJsonLd, serializeJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function TimelinePage() {
-  const discoveries = getAll();
+  const discoveries = getAll().map(toCardFields);
   const { minYear, maxYear } = getYearBounds();
   const jsonLd = {
     "@context": "https://schema.org",
@@ -31,8 +31,8 @@ export default function TimelinePage() {
         <h1 className="text-3xl font-bold text-white">📅 Discovery timeline</h1>
         <p className="mt-2 max-w-2xl text-slate-400">
           Drag the slider or press play to move through time and watch
-          discoveries appear. Each dot is a discovery, colored by field — hover
-          to see what it is, click to open it.
+          discoveries appear. Each colored dot opens a discovery or a group
+          of discoveries from the same field and year.
         </p>
       </header>
 

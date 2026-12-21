@@ -2,11 +2,56 @@ import { discoveries } from "@/content/catalog";
 import { categories, getCategory } from "@/content/categories";
 import type { Category, CategorySlug, Discovery } from "@/content/types";
 
-/** All discoveries, newest first. */
+// Keep the static catalog sorted once. Each caller can still reorder its copy.
+const newestFirst = [...discoveries].sort((a, b) =>
+  b.dateDiscovered.localeCompare(a.dateDiscovered),
+);
+
 export function getAll(): Discovery[] {
-  return [...discoveries].sort((a, b) =>
-    b.dateDiscovered.localeCompare(a.dateDiscovered),
-  );
+  return [...newestFirst];
+}
+
+/** Display-only fields for the tree and timeline. */
+export type DiscoveryCardFields = Pick<
+  Discovery,
+  | "slug" | "title" | "categorySlug" | "year" | "summary"
+  | "reviewStatus" | "heroImage" | "imageAlt" | "imageType" | "imageRelation"
+> & { location: Pick<Discovery["location"], "name"> };
+
+export function toCardFields(d: Discovery): DiscoveryCardFields {
+  return {
+    slug: d.slug,
+    title: d.title,
+    categorySlug: d.categorySlug,
+    year: d.year,
+    reviewStatus: d.reviewStatus,
+    heroImage: d.heroImage,
+    imageAlt: d.imageAlt,
+    imageType: d.imageType,
+    imageRelation: d.imageRelation,
+    summary: d.summary,
+    location: { name: d.location.name },
+  };
+}
+
+/** Only the directory also needs the original search and sort keys. */
+export type DiscoveryCardItem = DiscoveryCardFields & Pick<
+  Discovery, "subtopic" | "dateDiscovered" | "tags" | "scientificName" | "discoveringOrg"
+>;
+
+export function toCardItem(d: Discovery): DiscoveryCardItem {
+  return {
+    ...toCardFields(d),
+    subtopic: d.subtopic,
+    dateDiscovered: d.dateDiscovered,
+    tags: d.tags,
+    scientificName: d.scientificName,
+    discoveringOrg: d.discoveringOrg,
+  };
+}
+
+export function getAllCardItems(): DiscoveryCardItem[] {
+  return newestFirst.map(toCardItem);
 }
 
 export function getBySlug(slug: string): Discovery | undefined {
@@ -24,20 +69,16 @@ export function getByMonth(year: number, month: number): Discovery[] {
   });
 }
 
-export function getAvailableMonths(): Array<{ year: number; month: number }> {
-  const keys = new Set(
-    discoveries.map((d) => {
-      const date = new Date(`${d.dateDiscovered}T00:00:00Z`);
-      return `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}`;
-    }),
-  );
-
-  return [...keys]
-    .map((key) => {
-      const [year, month] = key.split("-").map(Number);
-      return { year, month };
-    })
-    .sort((a, b) => b.year - a.year || b.month - a.month);
+export function getAvailableMonths() {
+  const counts = new Map<string, number>();
+  for (const d of newestFirst) {
+    const key = d.dateDiscovered.slice(0, 7);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return Array.from(counts, ([key, count]) => {
+    const [year, month] = key.split("-").map(Number);
+    return { year, month, count };
+  });
 }
 
 /**

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { canonicalUrl } from "@/lib/seo";
 import Link from "next/link";
 import { CategoryCard } from "@/components/CategoryCard";
 import { DiscoveryCard } from "@/components/DiscoveryCard";
@@ -26,6 +28,24 @@ import { toMapPoints } from "@/lib/map";
 import { getCategory } from "@/content/categories";
 import { imagePresentation } from "@/lib/images";
 import { site } from "@/lib/site";
+
+export const metadata: Metadata = {
+  openGraph: {
+    type: "website",
+    url: canonicalUrl("/"),
+    siteName: site.name,
+    title: `${site.name} — A directory of scientific discovery`,
+    description: site.description,
+    // Social card image is supplied by app/opengraph-image.tsx (generated PNG).
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} — A directory of scientific discovery`,
+    description: site.description,
+    // Social card image is supplied by app/twitter-image.tsx (generated PNG).
+  },
+  alternates: { canonical: canonicalUrl("/") },
+};
 
 /**
  * The homepage as a dive: it opens at the surface with a living globe of

@@ -7,6 +7,7 @@
  *   - every local image referenced by a discovery exists in public/
  *   - every static internal link in the app resolves to a real route
  *   - every discovery appears in the generated sitemap (no omissions)
+ *   - the sitemap includes only indexable archives and entity hubs
  *
  * Exit code is non-zero when any error-level issue is found, so it can guard
  * the build:  "prebuild": "npm run validate".  Warnings are printed but do not
@@ -22,7 +23,15 @@ import { validateCatalog, reviewCoverage, type ContentIssue } from "@/lib/valida
 import { discoveries } from "@/content/catalog";
 import { categories } from "@/content/categories";
 import { getAll, getAvailableMonths } from "@/lib/discoveries";
-import { getSubtopics, getOrganizations, getLocations, getTags, getYears, isIndexableEntityHub } from "@/lib/hubs";
+import {
+  getAnnualHubs,
+  getSubtopics,
+  getOrganizations,
+  getLocations,
+  getTags,
+  isIndexableEntityHub,
+  isIndexableHubCount,
+} from "@/lib/hubs";
 import { monthSlug } from "@/lib/seo";
 import sitemap from "@/app/sitemap";
 
@@ -72,12 +81,7 @@ function dataRoutes(): Set<string> {
   for (const category of categories) {
     for (const subtopic of getSubtopics(category.slug)) routes.add(`/${category.slug}/${subtopic.slug}`);
   }
-  // Top-level annual hubs served by app/[slug] (mirror its annualHubs()).
-  for (const year of getYears()) {
-    routes.add(`/scientific-discoveries-${year}`);
-    routes.add(`/new-species-discovered-${year}`);
-    for (const category of categories) routes.add(`/${category.slug}-discoveries-${year}`);
-  }
+  for (const hub of getAnnualHubs()) routes.add(`/${hub.slug}`);
   return routes;
 }
 
@@ -202,22 +206,34 @@ function sitemapCoverageIssues(): ContentIssue[] {
   if (urls.size !== entries.length) {
     issues.push({ level: "error", code: "sitemap-duplicate", message: "The XML sitemap contains duplicate page URLs." });
   }
-  // These directories deliberately expose single-entry pages to readers while
-  // marking them noindex. Keep the sitemap in lockstep with that metadata.
+  // Small hubs remain available to readers but carry noindex metadata.
+  function checkIndexability(path: string, indexable: boolean) {
+    if (urls.has(path) !== indexable) {
+      issues.push({
+        level: "error",
+        code: "sitemap-indexability-mismatch",
+        message: `${path} does not match its index/noindex metadata.`,
+      });
+    }
+  }
+  for (const { year, month, count } of getAvailableMonths()) {
+    checkIndexability(`/discoveries/${year}/${monthSlug(month)}`, isIndexableHubCount(count));
+  }
+  for (const hub of getAnnualHubs()) {
+    checkIndexability(`/${hub.slug}`, isIndexableEntityHub(hub));
+  }
+  for (const category of categories) {
+    for (const hub of getSubtopics(category.slug)) {
+      checkIndexability(`/${category.slug}/${hub.slug}`, isIndexableEntityHub(hub));
+    }
+  }
   for (const [prefix, hubs] of [
     ["organizations", getOrganizations()],
     ["locations", getLocations()],
     ["tags", getTags()],
   ] as const) {
     for (const hub of hubs) {
-      const path = `/${prefix}/${hub.slug}`;
-      if (urls.has(path) !== isIndexableEntityHub(hub)) {
-        issues.push({
-          level: "error",
-          code: "sitemap-indexability-mismatch",
-          message: `${path} does not match its index/noindex metadata.`,
-        });
-      }
+      checkIndexability(`/${prefix}/${hub.slug}`, isIndexableEntityHub(hub));
     }
   }
   if (urls.has("/saved")) {

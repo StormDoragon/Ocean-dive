@@ -2,16 +2,16 @@
 
 import { useMemo, useState } from "react";
 import Fuse from "fuse.js";
-import type { Discovery } from "@/content/types";
+import type { DiscoveryCardItem } from "@/lib/discoveries";
 import type { Category } from "@/content/types";
-import { DiscoveryCard } from "./DiscoveryCard";
+import { PaginatedDiscoveryGrid } from "./PaginatedDiscoveryGrid";
 
 export function SearchableDirectory({
   discoveries,
   categories,
   initialQuery = "",
 }: {
-  discoveries: Discovery[];
+  discoveries: DiscoveryCardItem[];
   categories: Category[];
   initialQuery?: string;
 }) {
@@ -111,10 +111,11 @@ export function SearchableDirectory({
           No discoveries match your search yet. Try a broader term.
         </div>
       ) : (
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((d) => (
-            <DiscoveryCard key={d.slug} discovery={d} />
-          ))}
+        <div className="mt-4">
+          <PaginatedDiscoveryGrid
+            key={`${activeCategory}:${sort}:${query}`}
+            discoveries={results}
+          />
         </div>
       )}
     </div>

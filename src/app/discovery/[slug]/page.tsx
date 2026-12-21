@@ -8,7 +8,7 @@ import { getCategory } from "@/content/categories";
 import { getBySlug } from "@/lib/discoveries";
 import { site } from "@/lib/site";
 import {
-  absoluteImageUrl,
+  blogImageUrl,
   blogArticleJsonLd,
   blogCanonicalUrl,
   breadcrumbJsonLd,
@@ -30,22 +30,28 @@ export async function generateMetadata({
   if (!post) return { title: "Guide not found" };
 
   const canonical = blogCanonicalUrl(post);
-  const ogImages =
-    post.heroImage && !post.heroImage.placeholder
-      ? [absoluteImageUrl(post.heroImage.src)]
-      : undefined;
+  const images = [blogImageUrl(post)];
   return {
     title: post.title,
     description: post.description,
+    keywords: post.tags,
     alternates: { canonical },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
+      images,
+    },
     openGraph: {
       type: "article",
+      section: post.category ? getCategory(post.category)?.name : "Field guides",
+      tags: post.tags,
       url: canonical,
       title: post.title,
       description: post.description,
       publishedTime: post.datePublished,
       modifiedTime: post.dateUpdated ?? post.datePublished,
-      ...(ogImages ? { images: ogImages } : {}),
+      images,
     },
   };
 }

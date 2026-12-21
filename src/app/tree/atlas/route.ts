@@ -4,15 +4,19 @@ import { canonicalUrl, serializeJsonLd } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export function GET() {
+  const title = "3D tree of life · The Nucleon";
+  const image = canonicalUrl("/opengraph-image");
   const url = canonicalUrl("/tree/atlas");
+  const description = "Trace the ancestry of 65 species in an interactive, three-dimensional atlas of cellular life.";
   const schema = serializeJsonLd({
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "The Nucleon 3D tree of life",
     url,
+    image,
     applicationCategory: "EducationalApplication",
     operatingSystem: "Any",
-    description: "An interactive atlas of cellular life with 65 species and 55 broader groups.",
+    description,
     isPartOf: { "@type": "WebSite", name: "The Nucleon", url: canonicalUrl("/") },
   });
   const document = `<!doctype html>
@@ -21,16 +25,30 @@ export function GET() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c1613">
-  <meta name="description" content="Explore a three-dimensional tree of cellular life. Follow the branches, find an organism, and trace its ancestry.">
-  <title>3D tree of life · The Nucleon</title>
+  <title>${title}</title>
+  <meta name="description" content="${description}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="${url}">
-  <meta property="og:title" content="3D tree of life · The Nucleon">
-  <meta property="og:description" content="Trace the ancestry of 65 species in an interactive, three-dimensional atlas of cellular life.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${description}">
   <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${image}">
+  <meta property="og:image:alt" content="The Nucleon · An atlas of scientific discovery">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${image}">
+  <meta name="twitter:image:alt" content="The Nucleon · An atlas of scientific discovery">
   <script type="application/ld+json">${schema}</script>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/tree-atlas/atlas.css">
   <link rel="stylesheet" href="/tree-atlas/kinship.css">
+  <style media="(scripting: none)">
+    .mast > :not(.brand), .workspace .side, .stage-tools, .view, .stage-controls, .stage-foot { display: none; }
+    .workspace { display: block; height: auto; min-height: 0; }
+    .stage noscript { display: block; padding: 1.5rem; }
+  </style>
   <script defer src="/tree-atlas/life-data.js"></script>
   <script defer src="/tree-atlas/tree-scene.js"></script>
   <script defer src="/tree-atlas/kinship.js"></script>
@@ -68,6 +86,19 @@ export function GET() {
           <button type="button" id="kinship-open" aria-controls="kinship" aria-expanded="false">Whale challenge</button>
         </div>
       </div>
+      <noscript>
+        <p>Enable JavaScript to rotate and search the 3D atlas, or <a href="/tree">browse the species catalog</a>.</p>
+        <h2>Discoveries across the tree of life</h2>
+        <ul>
+          <li><a href="/discoveries/woods-hole-riftia-vent-tubeworm-bacterial-symbiosis">Bacteria that live inside giant tubeworms</a></li>
+          <li><a href="/discoveries/missoula-macrolichen-cortex-budding-yeasts">Hidden yeasts in lichens</a></li>
+          <li><a href="/discoveries/mesenia-paramillo-colombia-two-besleria-plants">Two plants from Colombia’s cloud forests</a></li>
+          <li><a href="/discoveries/juvenile-colossal-squid-filmed">A young colossal squid filmed in the deep sea</a></li>
+          <li><a href="/discoveries/tokoro-hokkaido-berardius-minimus-short-beaked-whale-description">A distinct species of beaked whale in the North Pacific</a></li>
+          <li><a href="/discoveries/northern-gulf-de-soto-canyon-rices-whale-species-description">How a skull helped identify Rice’s whale</a></li>
+          <li><a href="/categories/biology">All biology discoveries</a></li>
+        </ul>
+      </noscript>
       <div id="kinship" hidden></div>
       <div class="view" id="view"><canvas id="tree" tabindex="0" aria-label="Interactive 3D tree. Use arrow keys to orbit and plus or minus to zoom. Use the lineage index or search to explore by name.">The lineage index and field guide contain the named branches.</canvas><div class="tooltip" id="tooltip" hidden></div></div>
       <button class="mobile-selection" id="mobile-selection" hidden></button>
@@ -87,7 +118,6 @@ export function GET() {
     </section>
   </main>
   <dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-btn" aria-label="Close dialog"><i data-icon="close"></i></button></div><div id="dialog-body"></div></dialog>
-  <noscript><p>Enable JavaScript to rotate and search the 3D atlas, or <a href="/tree">browse the species catalog</a>.</p></noscript>
 </body>
 </html>`;
 

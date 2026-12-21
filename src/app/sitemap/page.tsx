@@ -52,7 +52,7 @@ export default function SitemapPage() {
                 <Link href={`/categories/${category.slug}`} className="link-glow">Browse {category.name}</Link>
                 <ul className="my-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
                   {entries.map((entry) => (
-                    <li key={entry.slug}><Link href={`/discoveries/${entry.slug}`} prefetch={false} className="link-glow">{entry.title}</Link></li>
+                    <li key={entry.slug}><a href={`/discoveries/${entry.slug}`} className="link-glow">{entry.title}</a></li>
                   ))}
                 </ul>
               </details>

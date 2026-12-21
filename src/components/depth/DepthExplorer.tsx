@@ -4,9 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "@/components/ContentImage";
 import type { Discovery } from "@/content/types";
-import type { ZoneWithDiscoveries } from "@/lib/ocean";
+import type { DepthZone } from "@/lib/ocean";
 
-export function DepthExplorer({ zones }: { zones: ZoneWithDiscoveries[] }) {
+export type DepthCardItem = Pick<
+  Discovery, "slug" | "title" | "heroImage" | "imageAlt" | "subtopic" | "summary"
+> & { depthMeters: number };
+
+interface ExplorerZone extends DepthZone {
+  discoveries: DepthCardItem[];
+  lakeRiverDiscoveries: DepthCardItem[];
+}
+
+export function DepthExplorer({ zones }: { zones: ExplorerZone[] }) {
   const bandRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [depth, setDepth] = useState(0);
@@ -142,8 +151,7 @@ export function DepthExplorer({ zones }: { zones: ZoneWithDiscoveries[] }) {
   );
 }
 
-function DepthCard({ discovery }: { discovery: Discovery }) {
-  const depth = discovery.location.depthMeters as number;
+function DepthCard({ discovery }: { discovery: DepthCardItem }) {
   return (
     <Link
       href={`/discoveries/${discovery.slug}`}
@@ -152,13 +160,13 @@ function DepthCard({ discovery }: { discovery: Discovery }) {
       <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-lg">
         <Image
           src={discovery.heroImage}
-          alt={discovery.title}
+          alt={discovery.imageAlt || discovery.title}
           fill
           sizes="96px"
           className="object-cover"
         />
         <span className="absolute bottom-0 left-0 right-0 bg-abyss-950/80 py-0.5 text-center text-[11px] font-semibold tabular-nums text-signal">
-          ▼ {depth.toLocaleString()} m
+          ▼ {discovery.depthMeters.toLocaleString()} m
         </span>
       </div>
       <div className="min-w-0 flex-1">

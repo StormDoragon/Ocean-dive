@@ -1,11 +1,11 @@
 import Link from "next/link";
-import type { Discovery } from "@/content/types";
+import type { DiscoveryCardFields } from "@/lib/discoveries";
 import { getCategory } from "@/content/categories";
 import { imagePresentation } from "@/lib/images";
 import { ResilientImage } from "./ResilientImage";
 import { ReviewBadge } from "./ReviewBadge";
 
-export function DiscoveryCard({ discovery }: { discovery: Discovery }) {
+export function DiscoveryCard({ discovery }: { discovery: DiscoveryCardFields }) {
   const category = getCategory(discovery.categorySlug);
   const image = imagePresentation(discovery);
 

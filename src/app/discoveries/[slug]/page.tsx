@@ -18,10 +18,10 @@ import { imagePresentation } from "@/lib/images";
 import { referenceReadingByDiscoverySlug } from "@/content/reference-reading";
 import {
   breadcrumbJsonLd,
-  absoluteImageUrl,
   discoveryArticleJsonLd,
   discoveryCanonicalUrl,
   discoveryLastModified,
+  discoverySeoTitle,
   monthLabel,
   serializeJsonLd,
 } from "@/lib/seo";
@@ -40,20 +40,29 @@ export async function generateMetadata({
   if (!discovery) return { title: "Discovery not found" };
 
   const canonical = discoveryCanonicalUrl(discovery);
-  const seoTitle = discovery.searchTitle ?? discovery.title;
+  const seoTitle = discoverySeoTitle(discovery);
   const seoDescription = discovery.summary;
   return {
     title: seoTitle,
     description: seoDescription,
+    keywords: discovery.tags,
     alternates: { canonical },
+    twitter: {
+      card: "summary_large_image",
+      title: seoTitle,
+      description: seoDescription,
+      images: [canonical + "/twitter-image"],
+    },
     openGraph: {
       type: "article",
+      section: getCategory(discovery.categorySlug)?.name,
+      tags: discovery.tags,
       publishedTime: discovery.datePublished,
       modifiedTime: discoveryLastModified(discovery),
       url: canonical,
       title: seoTitle,
       description: seoDescription,
-      images: [absoluteImageUrl(`/discoveries/${discovery.slug}/opengraph-image`)],
+      images: [canonical + "/opengraph-image"],
     },
   };
 }
