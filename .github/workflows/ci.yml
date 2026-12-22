@@ -33,6 +33,8 @@ jobs:
         run: npx tsx --test scripts/test/on-this-day.test.ts
       - name: Build
         run: npm run build
+      - name: Check gallery keys in prerendered discovery pages
+        run: node scripts/test/gallery-rsc.mjs
       - name: Smoke test production server (next start)
         # Guards against the Next.js "different slug names for the same dynamic
         # path" invariant, which `next build` tolerates but the monolithic
