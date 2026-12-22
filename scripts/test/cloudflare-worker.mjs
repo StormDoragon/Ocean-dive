@@ -40,8 +40,18 @@ for (let offset = 0; offset < urls.length; offset += batchSize) {
     const response = await request(url.pathname);
     checkResponse(response, url.pathname);
     const html = await response.text();
-    if (url.pathname === "/map" || url.pathname === "/categories/dinosaurs-fossils") {
-      assert.ok(html.includes('href="/deep-time"'), url.pathname + " links to Deep Time Earth");
+    // Check contextual links separately so the shared footer cannot mask a missing callout.
+    if (url.pathname === "/") {
+      const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
+      assert.ok(footer.includes('href="/tree/atlas"'), "Footer links to the 3D atlas");
+      assert.ok(footer.includes('href="/deep-time"'), "Footer links to Deep Time Earth");
+    }
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+    if (["/map", "/categories/dinosaurs-fossils", "/discovery"].includes(url.pathname)) {
+      assert.ok(main.includes('href="/deep-time"'), url.pathname + " links to Deep Time Earth");
+    }
+    if (["/tree", "/categories/biology", "/discovery"].includes(url.pathname)) {
+      assert.ok(main.includes('href="/tree/atlas"'), url.pathname + " links to the 3D atlas");
     }
     if (url.pathname === "/deep-time") {
       assert.ok(html.includes('id="deep-time-map"'), "Deep Time Earth contains the fossil map");
@@ -69,7 +79,6 @@ for (let offset = 0; offset < urls.length; offset += batchSize) {
       }
     }
     if (url.pathname === "/tree") {
-      assert.ok(html.includes('href="/tree/atlas"'), "Catalog links to the 3D atlas");
       assert.ok(html.includes('href="/tree/atlas?challenge=whale"'), "Catalog links to the whale challenge");
       assert.ok(html.includes('href="/tree/atlas?compare=1"'), "Catalog links to a populated comparison");
     }
