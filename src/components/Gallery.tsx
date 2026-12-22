@@ -24,7 +24,8 @@ export function Gallery({
             ? `${base} (view ${i + 1} of ${images.length})`
             : base;
         return (
-          <div key={src + i} className="card relative aspect-[4/3] overflow-hidden bg-abyss-950">
+          // This gallery has fixed slots. Next.js serializes keys, so keep image URLs out of them.
+          <div key={`gallery-${i}`} className="card relative aspect-[4/3] overflow-hidden bg-abyss-950">
             <Image
               src={src}
               alt={alt}
