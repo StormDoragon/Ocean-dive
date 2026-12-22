@@ -5,6 +5,7 @@
  * Runs the pure catalog rules from src/lib/validation/rules.ts and adds the
  * checks that need the filesystem or the full route graph:
  *   - every local image referenced by a discovery exists in public/
+ *   - every public SVG can be parsed, including shared category art
  *   - every static internal link in the app resolves to a real route
  *   - every discovery appears in the generated sitemap (no omissions)
  *   - the sitemap includes only indexable archives and entity hubs
@@ -18,6 +19,7 @@
 import { readdirSync, existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative, sep } from "node:path";
+import sharp from "sharp";
 
 import { validateCatalog, reviewCoverage, type ContentIssue } from "@/lib/validation/rules";
 import { discoveries } from "@/content/catalog";
@@ -96,6 +98,7 @@ function dataRoutes(): Set<string> {
  */
 function magicByteMismatch(absPath: string, src: string): string | null {
   const ext = (src.split(".").pop() ?? "").toLowerCase();
+  if (ext === "svg") return null; // Parsed once per file in svgFileIssues.
   let buf: Buffer;
   try {
     buf = readFileSync(absPath);
@@ -117,13 +120,28 @@ function magicByteMismatch(absPath: string, src: string): string | null {
       return ascii(0, "GIF8") ? null : `Image "${src}" is not valid GIF data.`;
     case "webp":
       return ascii(0, "RIFF") && ascii(8, "WEBP") ? null : `Image "${src}" is not valid WebP data.`;
-    case "svg": {
-      const head = buf.toString("utf8", 0, 256).replace(/^﻿/, "").trimStart();
-      return head.startsWith("<") ? null : `Image "${src}" does not look like SVG/XML markup.`;
-    }
     default:
       return null; // unknown extension — nothing to assert
   }
+}
+
+async function svgFileIssues(): Promise<ContentIssue[]> {
+  const issues: ContentIssue[] = [];
+  for (const file of readdirSync(PUBLIC_DIR, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile() || !/\.svg$/i.test(file.name)) continue;
+    const path = join(file.parentPath, file.name);
+    try {
+      const { format } = await sharp(path).metadata();
+      if (format !== "svg") throw new Error(`Expected SVG, found ${format}.`);
+    } catch (error) {
+      issues.push({
+        level: "error",
+        code: "corrupt-image-file",
+        message: `${relative(ROOT, path)}: ${error instanceof Error ? error.message : String(error)}`,
+      });
+    }
+  }
+  return issues;
 }
 
 function imageFileIssues(): ContentIssue[] {
@@ -256,12 +274,13 @@ function sitemapCoverageIssues(): ContentIssue[] {
  * Report.
  * ------------------------------------------------------------------ */
 
-function main() {
+async function main() {
   const validRoutes = new Set<string>([...staticPageRoutes(), ...dataRoutes()]);
 
   const issues: ContentIssue[] = [
     ...validateCatalog({ discoveries }),
     ...imageFileIssues(),
+    ...(await svgFileIssues()),
     ...internalLinkIssues(validRoutes),
     ...sitemapCoverageIssues(),
   ];

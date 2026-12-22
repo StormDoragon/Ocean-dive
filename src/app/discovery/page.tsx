@@ -47,6 +47,7 @@ export default function DiscoveryHubPage() {
             <Link
               key={section.href}
               href={section.href}
+              prefetch={"prefetch" in section ? section.prefetch : undefined}
               className="card group flex flex-col p-5 transition-colors hover:border-signal/50"
             >
               <span className="text-2xl" aria-hidden>

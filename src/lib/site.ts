@@ -56,6 +56,20 @@ export const sections = [
     description: "Explore the branching tree of living things and where they were found.",
   },
   {
+    href: "/tree/atlas",
+    label: "3D tree of life",
+    emoji: "🧬",
+    description: "Trace the shared ancestry of 65 species in three dimensions.",
+    prefetch: false,
+  },
+  {
+    href: "/deep-time",
+    label: "Deep Time Earth",
+    emoji: "🦴",
+    description: "Find a fossil on an ancient Earth map and compare its location with today’s.",
+    prefetch: false,
+  },
+  {
     href: "/map",
     label: "Map & Globe",
     emoji: "🗺",
